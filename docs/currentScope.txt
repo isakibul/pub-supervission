@@ -1,3 +1,21 @@
+LATEST UPDATE — 26 October 2026: Department Evaluation Rubrics management
+(menu/page/browser CRUD API/manual selection) is removed. Internal scoring
+criteria and saved snapshots remain because examiner grading and result
+calculation depend on them. New and legacy unconfigured assignments prepare
+criteria automatically. Earlier manual-rubric instructions are historical.
+
+LATEST UPDATE — 26 October 2026: Department now assigns examiners from each
+project page and selects an upcoming published defence notice for its date.
+Selected examiners can evaluate; latest/default rubrics are applied automatically.
+See evaluationAssignmentTest.txt. Earlier scope updates below are historical
+where they differ from this examiner-assignment workflow.
+
+LATEST UPDATE — 26 October 2026: Defence Schedules is now a department notice
+board with Batch, Stream, Date, Time and Venue. See defenceNoticeTest.txt.
+Publishing a notice is independent of project approval, boards or evaluation.
+The older project-evaluation/result records remain supported separately.
+The earlier scheduling flow below describes that legacy evaluation workflow.
+
 SYNORIA — Current scope (25 October 2026)
 =========================================
 This document supersedes the original 15-step plan where they differ.

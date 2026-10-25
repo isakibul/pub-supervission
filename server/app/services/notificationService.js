@@ -39,7 +39,8 @@ async function project(viewer) {
   const accessible = workspaces.filter(item => base.workspaceIds.includes(String(item._id)));
   const active = accessible.filter(item => item.isActive && item.status !== 'archived' && !(ledger.defences || []).some(defence => String(defence.workspace) === String(item._id) && defence.evaluation?.publication));
   const chats = await unreadChat(active, viewer);
-  const projected = buildEvents({ viewer, workspaces, ledger, chats, now: startedAt, account });
+  const notices = await require('../models/defenceNotice').find({ department: viewer.department, startsAt: { $gte: startedAt } }).lean();
+  const projected = buildEvents({ viewer, workspaces, ledger, chats, notices, now: startedAt, account });
   if (projected.events.length) {
     const existing = await Notification.find({ ...scoped(viewer), eventKey: { $in: projected.events.map(event => event.eventKey) } }).select('eventKey').lean();
     const known = new Set(existing.map(item => item.eventKey));

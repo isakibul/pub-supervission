@@ -6,6 +6,7 @@ const fields = {
   workspace: Schema.Types.ObjectId, workspaceName: String, title: String, workType: String,
   status: { type: String, enum: ['scheduled', 'cancelled', 'published'] }, startsAt: Date, endsAt: Date, durationMinutes: Number,
   venue: String, venueKey: String, meetingLink: String, linkKey: String, board: [examiner], team: [student],
+  noticeId: Schema.Types.ObjectId, noticeRevision: Number, batch: String, stream: String,
   proposalVersion: Number, proposalApprovedAt: Date,
 };
 const event = new Schema({ ...fields, version: Number, type: String, reason: String, actor, createdAt: Date, requestKey: String, fingerprint: String });

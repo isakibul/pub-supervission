@@ -40,7 +40,18 @@ function view(item, role, accountId) {
   }
   return base;
 }
-async function read(req) { const { item, role, account } = await defences.getEntry(req); return view(item, role, account?._id); }
+async function read(req) {
+  let context = await defences.getEntry(req);
+  if (context.item.status === 'scheduled' && !context.item.evaluation?.rubric && !context.item.evaluation?.records?.length) {
+    const department = await Department.findById(context.department).select('name');
+    await supervision.change(context.department, ledger => {
+      const item = (ledger.defences || []).find(item => same(item._id, req.params.id));
+      if (item) require('./rubricService').ensureSnapshot(ledger, item, { id: department._id, name: department.name, role: 'department' });
+    });
+    context = await defences.getEntry(req);
+  }
+  return view(context.item, context.role, context.account?._id);
+}
 function scoresFor(body, rubric, submitting) {
   if (!Array.isArray(body.scores) || body.scores.length > rubric.criteria.length || new Set(body.scores.map(item => String(item?.criterionId).toLowerCase())).size !== body.scores.length || typeof body.comment !== 'string' || body.comment.trim().length > 2000) supervision.fail(400, 'Enter distinct rubric scores and overall comments up to 2000 characters.');
   const scores = body.scores.map(item => {

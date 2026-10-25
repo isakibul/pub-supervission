@@ -16,6 +16,23 @@ test('retained portal: approved proposal scheduling, private evaluation, results
     const login=async(email,role)=>{const response=await request('login',null,{email,role,password:'PortalTestPassword!2026'});assert.equal(response.status,200);return response.headers.get('set-cookie').split(';')[0];};
     const admin=await login(manifest.accounts.coordinator,'department'),student=await login(manifest.accounts.students[4],'student'),unrelated=await login(manifest.accounts.students[1],'student'),supervisor=await login(manifest.accounts.supervisors[1],'supervisor'),examiner=await login(manifest.accounts.examiners[0],'examiner'),examiner2=await login(manifest.accounts.examiners[1],'examiner');
     const ready=manifest.projects.find(item=>item.stage==='ready'),draft=manifest.projects.find(item=>item.stage==='draft');
+    const evaluationProjects=await json('evaluationProjects',examiner);
+    assert.equal(evaluationProjects.projects.length,6);
+    assert.equal(evaluationProjects.projects.find(item=>item.id===draft.id).evaluationStatus,'unassigned');
+    assert.equal(evaluationProjects.projects.find(item=>item.id===ready.id).defenceId,null);
+    assert.ok(evaluationProjects.projects.some(item=>item.evaluationStatus==='published'&&item.defenceId));
+    assert.doesNotMatch(JSON.stringify(evaluationProjects),/passwordHash|approvedScope|scores|email|abstract/);
+    for(const cookie of[admin,student,supervisor])assert.equal((await request('evaluationProjects',cookie)).status,403);
+    assert.equal((await request('evaluationProjects')).status,401);
+    const overview=await json('monitoring/overview',admin);
+    assert.deepEqual(overview.summary,{total:6,awaitingAssignment:1,active:3,upcoming:1});
+    assert.equal(overview.attention[0].action,'Assign Supervisor');
+    assert.equal(overview.attention[0].name,'Bangla Document Retrieval');
+    assert.equal(overview.attention.some(item=>item.id===ready.id),false);
+    assert.equal(overview.upcoming[0].batch,'42');assert.equal(overview.upcoming[0].stream,'Thesis');
+    assert.equal(overview.availablePlaces,7);
+    assert.ok(overview.upcoming.every(item=>new Date(item.startsAt)>=new Date(overview.generatedAt)));
+    for(const cookie of[student,supervisor,examiner])assert.equal((await request('monitoring/overview',cookie)).status,403);
     const options=await json('defences',admin);assert.ok(options.projects.some(item=>item.id===ready.id));assert.equal(options.projects.some(item=>item.id===draft.id),false);assert.equal(options.projects.find(item=>item.id===ready.id).proposalVersion,1);
     const examAccounts=await Examiner.find().sort({email:1});
     const fields={workspaceId:ready.id,proposalVersion:1,startsAt:new Date(Date.now()+3*86400000).toISOString(),durationMinutes:30,venue:'CSE Room 42',meetingLink:'',examinerIds:examAccounts.map(item=>item.id),requestKey:randomUUID()};
@@ -29,6 +46,7 @@ test('retained portal: approved proposal scheduling, private evaluation, results
     assert.equal((await request(`workspaces/${ready.id}/proposal/scopeChange`,student,{reason:'Should be locked during defence'})).status,409);
     const collision={...fields,workspaceId:manifest.projects.find(item=>item.stage==='active').id,requestKey:randomUUID()};assert.equal((await request('defences',admin,collision)).status,409);
     const rubric=await json('rubrics',admin);const rubricId=rubric.rubrics[0].id;let evaluation=await json(`defences/${schedule.id}/evaluation`,admin);
+    assert.equal(evaluation.rubric.id,rubricId,'Legacy assignments receive scoring criteria automatically without Department rubric selection.');
     assert.equal((await request(`defences/${schedule.id}/evaluation/rubric`,admin,{revision:evaluation.revision,requestKey:randomUUID(),rubricId},'PUT')).status,200);
     const evaluationPath=`defences/${schedule.id}/evaluation`;
     for(const [cookie,marks]of[[examiner,80],[examiner2,90]]){
@@ -42,6 +60,13 @@ test('retained portal: approved proposal scheduling, private evaluation, results
     assert.equal((await request(`${evaluationPath}/publish`,student,{revision:evaluation.revision,requestKey:randomUUID(),confirmDefenceHeld:true,note:''})).status,403);
     const publication={revision:evaluation.revision,requestKey:randomUUID(),confirmDefenceHeld:true,note:'Board result confirmed'};assert.equal((await request(`${evaluationPath}/publish`,admin,publication)).status,200);assert.equal((await request(`${evaluationPath}/publish`,admin,publication)).status,200);
     assert.equal((await json(evaluationPath,student)).publication.weightedTotal,85);assert.equal((await Workspace.findById(ready.id)).isActive,false);
+    const currentResults=await json('defences?status=published&sort=latestPublished',admin);
+    assert.equal(currentResults.schedules[0].workspaceId,ready.id);
+    assert.ok(currentResults.schedules.length>1);
+    const ownResult=await json('defences?status=published&sort=latestPublished',student);
+    assert.equal(ownResult.schedules.length,1);assert.equal(ownResult.schedules[0].workspaceId,ready.id);
+    assert.equal((await json('defences?status=published&sort=latestPublished',unrelated)).schedules.length,0);
+    assert.equal((await request('defences?status=scheduled&sort=latestPublished',admin)).status,400);
     const loads=await json('supervisorLoads',admin);assert.equal(loads.supervisors.find(item=>item.email===manifest.accounts.supervisors[1]).currentLoad,1);
     const monitor=await json(`monitoring/${ready.id}`,admin);assert.equal('milestones'in monitor,false);assert.equal('submissions'in monitor,false);assert.equal('meetings'in monitor,false);assert.equal('finalPackage'in monitor,false);
     assert.ok((await json('monitoring',admin)).summary.total>0);

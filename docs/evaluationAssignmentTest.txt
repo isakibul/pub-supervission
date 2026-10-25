@@ -1,0 +1,56 @@
+SYNORIA — Examiner assignment (26 October 2026)
+================================================
+Department → Projects → open a project → Evaluation Assignment → Assign Examiners.
+The project's current proposal must first be approved by its supervisor.
+
+Choose a Defence Schedule from the currently published upcoming notices, then
+select 1–10 active department examiners. The option includes batch, stream,
+Bangladesh date/time and venue. No manual date/time/venue input is provided.
+The server reads these values from the chosen notice and checks its revision;
+request-body date/venue overrides cannot change the selected schedule.
+
+After assignment
+----------------
+Selected examiners see Open Evaluation in their Evaluation project list.
+The saved department rubric is selected automatically. If none exists, the
+system creates a standard five-criterion rubric. Department can review the scoring criteria through View Evaluation.
+Criteria are prepared automatically; manual rubric management is removed.
+Each examiner's private draft, submitted marks and history remain separate.
+Other examiners can see project metadata but cannot open its private evaluation.
+Department reviews submitted evaluations and publishes the completed result.
+
+Changing examiners/date
+-----------------------
+Change Examiners / Date is available before the first evaluation draft/save.
+Changes use the latest assignment revision; stale concurrent edits are rejected.
+An examiner removed from the board immediately loses evaluation access.
+Once evaluation has started or results are published, the assignment is locked
+against replacement. Existing evaluation/cancellation history remains saved.
+Dates used by active assignments cannot be edited/removed on the notice board;
+change or cancel the linked project assignments before changing that notice.
+Multiple projects may share one batch notice and examiner board. Existing
+conflict checks still reject overlapping different sessions where applicable.
+
+Manual checks
+-------------
+1. Publish a future defence notice from Department → Defence Schedules.
+2. Open an approved project. Assign one or more examiners and select that notice.
+3. Verify assigned names, date/time, batch, stream and venue in the project.
+4. Sign in as a selected examiner → Evaluation → Open Evaluation.
+5. Confirm the rubric is available, save a draft and submit the evaluation.
+6. A non-selected examiner should still have no evaluation access.
+7. Department → View Evaluation: review board submissions and publish results.
+8. Try a stale assignment form, removed/expired notice and inactive examiner.
+   The app should require refreshing or choosing valid options.
+9. Assign another project to the same batch notice; it should be allowed.
+
+Automated checks
+-----------------
+server/test/evaluationAssignments.test.js: notice-only dates, role boundaries,
+concurrent retry deduplication, shared sessions, conflicts, reassignment/revoked
+access, default rubric, grade locks and result publication.
+client/test/browser.test.mjs: publish notice → Department project → assignment
+modal → assigned Examiner opens the rubric evaluation; desktop/mobile checks.
+client/test/auth.test.mjs: complete production BFF proposal/assignment/grading/
+publication workflow, CSRF rejection and Student access denial.
+Tests use temporary ports and isolated databases; user app data is untouched.

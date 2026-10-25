@@ -85,3 +85,91 @@ The revised demo seeder and backup/restore checks also pass. Old step guides
 are explicitly marked historical. Current manual checks: currentScope.txt.
 No live application records or environment files were modified. Tests used
 isolated temporary databases and servers.
+
+Department dashboard redesign — 26 October 2026
+------------------------------------------------
+Department dashboard now has four department-wide summary counts, a prioritized
+Needs Attention queue, compact supervisor capacity and the next three scheduled
+defences. Search/filter/pagination remain on Department Projects.
+GET /api/auth/monitoring/overview is coordinator-only and forwards through the
+existing authenticated frontend BFF. Counts cover all department projects;
+visible attention/supervisor/defence lists are deliberately capped at 5/4/3.
+No synthetic statistics, online claims or growth metrics are shown.
+
+PASS — portalWorkflow.test.js: totals, action priority, available places,
+       future schedules, role denial and the remaining proposal-to-result flow.
+PASS — full frontend lint and webpack production build.
+PASS — Chromium desktop/mobile, dark theme, no horizontal overflow, dashboard
+       error/recovery and existing role navigation/chat/notification behavior.
+Browser screenshots: client/test-results/browser/coordinator-dark.png and
+coordinator-mobile.png. Detailed project monitoring remains unchanged.
+
+Defence notice board — 26 October 2026
+---------------------------------------
+Defence Schedules now displays department-wide Batch, Stream, Date, Time and
+Venue notices. Department can publish/edit/remove; other roles have read-only
+access. The nearest future notice is highlighted. Bangladesh time is used.
+Dashboard upcoming counts/previews and notice notifications use the new data.
+Existing result/evaluation records remain separately supported.
+
+PASS — full backend suite: 13 tests, 13 passed, 0 failed.
+PASS — frontend lint and webpack production build.
+PASS — production BFF integration, notice authentication/CSRF and role checks.
+PASS — Chromium publication/editing, Bangladesh time conversion, all-role board
+       visibility, mobile layout, and existing chat/results/navigation checks.
+Screenshots inspected: defence-notice-desktop.png, defence-notice-mobile.png
+under client/test-results/browser (isolated synthetic data).
+Manual instructions: defenceNoticeTest.txt. User servers and live data were
+not modified by these tests.
+
+Results page simplification — 26 October 2026
+---------------------------------------------
+All four Results pages now show only the latest authorized published result,
+ordered by publication time. There are no summary cards, search/status filters,
+pagination, refresh controls or empty-result messages. With no result, the area
+below Results stays blank. Load failures still show an error and retry action.
+Existing result detail links and saved records remain available.
+PASS — backend publication ordering and project visibility checks.
+PASS — frontend lint and webpack production build.
+PASS — Chromium checks of blank Results and existing published-result access.
+
+Notice-based examiner assignment — 26 October 2026
+--------------------------------------------------
+Department → Projects → project → Evaluation Assignment → Assign Examiners.
+Date/time/venue are selected from an upcoming published notice and validated by
+notice id/revision. No manual date entry is exposed. Examiner assignment,
+rubric initialization and history commit in the department's revisioned ledger.
+Selected examiners can open the project's rubric evaluation. Reassignment is
+allowed before grading; removed examiners immediately lose private access.
+Same-notice batch sessions may contain multiple projects. Used notices are
+protected against edit/removal while project assignments are active.
+
+PASS — full backend suite: 14 tests, 14 passed, 0 failed.
+PASS — full frontend lint and webpack production build.
+PASS — Chromium Department assignment modal → selected Examiner evaluation,
+       published-notice selection, no manual date fields and existing mobile/
+       navigation/chat/results workflows. Assignment screenshot inspected.
+PASS — production BFF integration: approval → notice → examiner assignment →
+       rubric customization → examiner submission → result publication;
+       invalid Origin and Student assignment access are rejected.
+Manual guide: evaluationAssignmentTest.txt.
+All checks used temporary servers and isolated databases; no live app data or
+user server processes were modified.
+
+Department rubric management removal — 26 October 2026
+------------------------------------------------------
+Dependency audit: examiner score validation, criterion weights, private draft/
+submission history and weighted result calculation require rubric snapshots.
+These internal criteria and saved data are retained. The Department sidebar
+entry, management page/component, browser CRUD endpoint and manual selection
+controls are removed. No portal link/fetch depends on the removed page/API.
+Automatic preparation is shared by new examiner assignments and older
+unconfigured assignments, without replacing criteria used by saved grades.
+
+PASS — full backend suite: 14/14, including assignment, grading and publication.
+PASS — full frontend lint and production webpack build.
+PASS — BFF integration without rubric management: removed page/API/manual route
+       return 404; default-criteria examiner submission and publication succeed.
+PASS — Chromium: removed rubric menus/pages; Department examiner assignment,
+       Examiner evaluation form and published-result workflows remain usable.
+All checks used isolated data and temporary servers.

@@ -45,4 +45,32 @@ async function detail(department, id) {
   for(const defence of defences) for(const change of defence.history) event('defence',`Defence ${change.type}`,change.createdAt,change.reason);
   return {project:projectView(workspace,ledger,supervisors),members:members.map(item=>({id:item.id,name:item.name,studentId:item.studentId,isLeader:same(item._id,workspace.leader),isActive:item.isActive!==false&&!item.deletedAt})),proposal:{...flow,draft:workspace.proposalDraft},defences:defences.map(require('./defenceService').publicSchedule),timeline:timeline.sort((a,b)=>new Date(b.at)-new Date(a.at)),policy,generatedAt:new Date()};
 }
-module.exports = {list,detail,projectView,policy};
+async function overview(department) {
+  const data = await snapshot(department);
+  const active = data.projects.filter(item => item.isActive && !['archived', 'evaluated'].includes(item.status));
+  const awaitingAssignment = active.filter(item => item.proposalStatus !== 'draft' && !item.supervisor);
+  const attention = active.flatMap(item => {
+    let reason, action, priority;
+    if (item.proposalStatus !== 'draft' && (!item.supervisor || !item.supervisor.isActive)) {
+      reason = item.supervisor ? 'Assigned supervisor is inactive' : 'Supervisor not assigned';
+      action = item.supervisor ? 'Reassign Supervisor' : 'Assign Supervisor'; priority = 0;
+    } else if (item.proposalStatus === 'revisionRequested') {
+      reason = 'Proposal revision requested'; action = 'View Proposal'; priority = 1;
+    } else if (item.proposalStatus === 'submitted') {
+      reason = 'Awaiting supervisor review'; action = 'View Proposal'; priority = 2;
+
+    } else return [];
+    return [{ id: item.id, name: item.name, createdAt: item.createdAt, reason, action, priority, href: `/department/proposals/${item.id}` }];
+  }).sort((a, b) => a.priority - b.priority || new Date(a.createdAt || 0) - new Date(b.createdAt || 0) || a.name.localeCompare(b.name));
+  const upcoming = await require('../models/defenceNotice').find({ department, startsAt: { $gte: data.generatedAt } }).sort({ startsAt: 1, _id: 1 }).lean();
+  const supervisors = data.supervisors.filter(item => item.isActive).sort((a, b) => b.currentLoad / Math.max(1, b.maxLoad) - a.currentLoad / Math.max(1, a.maxLoad) || a.name.localeCompare(b.name));
+  return {
+    summary: { total: data.projects.length, awaitingAssignment: awaitingAssignment.length, active: data.projects.filter(item => item.isActive && ['active', 'defenceScheduled', 'evaluated'].includes(item.status)).length, upcoming: upcoming.length },
+    attention: attention.slice(0, 5), attentionCount: attention.length,
+    supervisors: supervisors.slice(0, 4), supervisorCount: supervisors.length,
+    availablePlaces: supervisors.reduce((sum, item) => sum + item.available, 0),
+    upcoming: upcoming.slice(0, 3).map(item => ({ id: String(item._id), batch: item.batch, stream: item.stream, startsAt: item.startsAt, venue: item.venue })),
+    generatedAt: data.generatedAt,
+  };
+}
+module.exports = {list,detail,overview,projectView,policy};

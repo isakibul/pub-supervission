@@ -1,6 +1,6 @@
 const same = (a, b) => String(a) === String(b);
 const categories = ['account', 'team', 'proposal', 'supervision', 'chat', 'defence', 'evaluation', 'result', 'reminder'];
-function buildEvents({ viewer, workspaces, ledger, chats = [], now = new Date(), account }) {
+function buildEvents({ viewer, workspaces, ledger, chats = [], notices = [], now = new Date(), account }) {
   const id = viewer.id, role = viewer.role, events = new Map(), cutoff = new Date(now.getTime() - 30 * 86400000);
   const assigned = new Set((ledger.assignments || []).filter(item => same(item.supervisor, id)).map(item => String(item.workspace)));
   const archived = new Set((ledger.defences || []).filter(item => item.evaluation?.publication).map(item => String(item.workspace)));
@@ -50,7 +50,7 @@ function buildEvents({ viewer, workspaces, ledger, chats = [], now = new Date(),
     let previous = [];
     for (const event of defence.history || []) {
       const wasOnBoard = previous.some(member => same(member.id, id)), onBoard = event.board.some(member => same(member.id, id));
-      if (role === 'examiner' && wasOnBoard && !onBoard) emit(`boardRemoved:${event._id}`, { category: 'defence', title: 'Defence Board Assignment Removed', message: `Your board assignment for ${workspace.name} was removed.`, scope: 'personal', href: '/examiner/defences', at: event.createdAt, actor: event.actor });
+      if (role === 'examiner' && wasOnBoard && !onBoard) emit(`boardRemoved:${event._id}`, { category: 'defence', title: 'Defence Board Assignment Removed', message: `Your board assignment for ${workspace.name} was removed.`, scope: 'personal', href: '/examiner/results', at: event.createdAt, actor: event.actor });
       if (canSee && event.type !== 'published' && (role !== 'examiner' || onBoard)) emit(`defence:${event._id}`, { category: 'defence', title: event.type === 'cancelled' ? 'Defence Cancelled' : event.type === 'rescheduled' ? 'Defence Schedule Updated' : 'Defence Scheduled', message: `${workspace.name}: view the defence time, venue and board details.`, scope: 'defence', defence: defence._id, workspace, href, at: event.createdAt, actor: event.actor });
       previous = event.board;
     }
@@ -64,6 +64,7 @@ function buildEvents({ viewer, workspaces, ledger, chats = [], now = new Date(),
     const until = new Date(defence.startsAt).getTime() - now.getTime();
     if (defence.status === 'scheduled' && until >= 0 && until <= 86400000) emit(`reminder:defence:${defence._id}:${new Date(defence.startsAt).toISOString()}`, { category: 'reminder', title: 'Defence Starts Within 24 Hours', message: `${workspace.name}: check your defence time and venue.`, scope: 'defence', defence: defence._id, workspace, href, at: now, dynamic: true, force: true });
   }
+  for (const notice of notices) emit(`defenceNotice:${notice._id}:${notice.revision}`, { category: 'defence', title: notice.revision ? 'Defence Notice Updated' : 'New Defence Notice', message: `Batch ${notice.batch} · ${notice.stream} · ${notice.venue}. View the published date and time.`, href: `/${role}/defences#notice-${notice._id}`, scope: 'personal', at: notice.updatedAt, dynamic: true, force: true, actor: { id: viewer.department } });
   for (const chat of chats) { const workspace = byId.get(String(chat._id)); if (!workspace || !owns(workspace) || isArchived(workspace)) continue; project(`chat:${chat._id}:${chat.seq}`, workspace, { category: 'chat', title: 'New Project Message', message: `${chat.message.senderName || 'A participant'} sent a message in ${workspace.name}.`, href: `/${role}/chat/${workspace._id}`, at: chat.message.createdAt, dynamic: true, force: true, actor: { id: chat.message.senderId } }); }
   return { events: [...events.values()], workspaceIds, defenceIds };
 }

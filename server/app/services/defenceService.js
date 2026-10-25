@@ -33,6 +33,7 @@ function fields(body) {
 function conflicts(ledger, candidate, ignoreId) {
   for (const other of ledger.defences || []) {
     if (other.status !== 'scheduled' || same(other._id, ignoreId) || !(new Date(candidate.startsAt) < new Date(other.endsAt) && new Date(candidate.endsAt) > new Date(other.startsAt))) continue;
+    if (candidate.noticeId && other.noticeId && same(candidate.noticeId, other.noticeId)) continue;
     if ((candidate.venueKey && candidate.venueKey === other.venueKey) || (candidate.linkKey && candidate.linkKey === other.linkKey)) supervision.fail(409, 'The venue or meeting room already has an overlapping defence in this department.');
     if (candidate.board.some(member => other.board.some(item => same(item.id, member.id)))) supervision.fail(409, 'An assigned examiner already has an overlapping defence.');
     if (candidate.team.some(member => other.team.some(item => same(item.id, member.id)))) supervision.fail(409, 'A team member already has an overlapping defence.');
@@ -41,6 +42,7 @@ function conflicts(ledger, candidate, ignoreId) {
 function publicSchedule(item) {
   return { id: String(item._id), workspaceId: String(item.workspace), workspaceName: item.workspaceName, title: item.title, workType: item.workType, status: item.status,
     startsAt: item.startsAt, endsAt: item.endsAt, durationMinutes: item.durationMinutes, venue: item.venue, meetingLink: item.meetingLink,
+    noticeId: item.noticeId ? String(item.noticeId) : null, noticeRevision: item.noticeRevision, batch: item.batch, stream: item.stream,
     board: item.board, team: item.team, proposalVersion: item.proposalVersion, proposalApprovedAt: item.proposalApprovedAt,
     result: item.evaluation?.publication ? { weightedTotal: item.evaluation.publication.weightedTotal, publishedAt: item.evaluation.publication.publishedAt } : null, revision: item.revision, createdAt: item.createdAt, updatedAt: item.updatedAt };
 }
@@ -63,13 +65,13 @@ async function getEntry(req) {
 async function list(req) {
   const ctx = await context(req), query = req.query;
   await syncArchives(ctx.ledger);
-  if (Object.keys(query).some(key => !['search', 'status', 'page'].includes(key)) || Object.values(query).some(value => typeof value !== 'string') || (query.search?.length > 200) || (query.status && !['scheduled', 'cancelled', 'published'].includes(query.status)) || (query.page && !/^[1-9]\d{0,5}$/.test(query.page))) supervision.fail(400, 'Choose valid defence schedule filters.');
+  if (Object.keys(query).some(key => !['search', 'status', 'page', 'sort'].includes(key)) || Object.values(query).some(value => typeof value !== 'string') || (query.search?.length > 200) || (query.status && !['scheduled', 'cancelled', 'published'].includes(query.status)) || (query.sort && (query.sort !== 'latestPublished' || query.status !== 'published')) || (query.page && !/^[1-9]\d{0,5}$/.test(query.page))) supervision.fail(400, 'Choose valid defence schedule filters.');
   const workspaces = await Workspace.find({ department: ctx.department });
   const byId = new Map(workspaces.map(item => [item.id, item]));
   const all = (ctx.ledger.defences || []).filter(item => byId.has(String(item.workspace)) && visible(item, ctx, byId.get(String(item.workspace))));
   for (const item of all) if (!item.proposalVersion) item.proposalVersion = proposalSnapshot(item,byId.get(String(item.workspace)),ctx.ledger)?.version;
   const search = (query.search || '').trim().toLowerCase();
-  const filtered = all.filter(item => (!query.status || item.status === query.status) && (!search || [item.workspaceName, item.title, item.venue, ...item.board.map(member => member.name)].some(value => value?.toLowerCase().includes(search)))).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt) || String(a._id).localeCompare(String(b._id)));
+  const filtered = all.filter(item => (!query.status || item.status === query.status) && (!search || [item.workspaceName, item.title, item.venue, ...item.board.map(member => member.name)].some(value => value?.toLowerCase().includes(search)))).sort((a, b) => (query.sort === 'latestPublished' ? new Date(b.evaluation.publication.publishedAt) - new Date(a.evaluation.publication.publishedAt) : new Date(a.startsAt) - new Date(b.startsAt)) || String(b._id).localeCompare(String(a._id)));
   const page = Number(query.page || 1), pageSize = 20;
   const response = { role: ctx.role, schedules: filtered.slice((page - 1) * pageSize, page * pageSize).map(publicSchedule), total: filtered.length, page, pageSize, summary: { scheduled: all.filter(item => item.status === 'scheduled').length, cancelled: all.filter(item => item.status === 'cancelled').length, published: all.filter(item => item.status === 'published').length, upcoming: all.filter(item => item.status === 'scheduled' && new Date(item.startsAt) >= new Date()).length }, conflictScope: 'Department venues/meeting rooms, assigned examiners and team members. Adjacent slots may touch without overlapping.', serverNow: new Date() };
   if (ctx.role === 'department') {

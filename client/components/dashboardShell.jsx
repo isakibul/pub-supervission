@@ -49,24 +49,23 @@ export default function DashboardShell({ user, children }) {
   const roleLabel = roleDefinitions[role].label;
   const links = [
     { href: dashboard, label: "Dashboard", icon: "overview" },
-    { href: `/${role}/defences`, label: "Defence Schedules", icon: "calendar" },
     ...(canManageAccounts(role) ? [
-      { href: "/department/rubrics", label: "Evaluation Rubrics", icon: "rubric" },
-      { href: "/department/projects", label: "Projects", icon: "projects" },
-      { href: "/department/proposals", label: "Proposals", icon: "proposal" },
-      { href: "/department/supervisorLoads", label: "Supervisor Loads", icon: "capacity" },
       { href: "/department/supervisors", label: "Supervisors", icon: "supervisors" },
+      { href: "/department/supervisorLoads", label: "Supervisor Loads", icon: "capacity" },
       { href: "/department/students", label: "Students", icon: "students" },
       { href: "/department/examiners", label: "Examiners", icon: "examiner" },
+      { href: "/department/proposals", label: "Proposals", icon: "proposal" },
+      { href: "/department/projects", label: "Projects", icon: "projects" },
     ] : []),
     ...(["student", "supervisor"].includes(role) ? [{ href: `/${role}/chat`, label: "Chat", icon: "chat", chat: true }] : []),
     ...(role === "supervisor" ? [{ href: "/supervisor/projects", label: "Assigned Projects", icon: "assigned" }] : []),
     ...(role === "student" ? [
-      { href: "/student/project", label: "My Project", icon: "projects" },
-      { href: "/student/proposal", label: "My Proposal", icon: "proposal" },
+      { href: "/student/project", label: "Project", icon: "projects" },
+      { href: "/student/proposal", label: "Proposal", icon: "proposal" },
       { href: "/student/invitations", label: "Invitations", icon: "invitations" },
     ] : []),
-    { href: `/${role}/results`, label: "Results", icon: "results" },
+    { href: `/${role}/defences`, label: "Defence Schedules", icon: "calendar" },
+    { href: `/${role}/results`, label: role === "examiner" ? "Evaluation" : "Results", icon: role === "examiner" ? "rubric" : "results" },
   ];
   const hideLabel = "";
 

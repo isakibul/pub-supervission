@@ -14,6 +14,7 @@ router.post('/logout', authController.logout);
 
 router.use('/notifications', require('./notifications'));
 router.use('/rubrics', require('./rubrics'));
+router.use('/defenceNotices', require('./defenceNotices'));
 router.use('/defences', require('./defences'));
 router.use('/chat', require('./chat'));
 router.use('/monitoring', require('./monitoring'));
@@ -22,6 +23,8 @@ router.use('/supervisorLoads', require('./supervisorLoads'));
 router.use('/supervision', require('./supervision'));
 router.use('/proposals', require('./proposals'));
 router.use('/workspaces', require('./workspaces'));
+router.use('/evaluationAssignments', require('./evaluationAssignments'));
+router.use('/evaluationProjects', require('./evaluationProjects'));
 router.use('/examiners', require('./examiners'));
 router.use('/students', require('./students'));
 

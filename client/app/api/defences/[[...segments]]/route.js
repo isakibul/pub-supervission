@@ -11,11 +11,11 @@ async function handler(request, { params }) {
   const examinerWrite = role === 'examiner' && segments.length === 3 && segments[1] === 'evaluation' && ((request.method === 'PUT' && segments[2] === 'draft') || (request.method === 'POST' && segments[2] === 'submit'));
   if (request.method !== 'GET' && role !== 'department' && !examinerWrite) return NextResponse.json({ message: 'Only the coordinator can manage defence schedules.' }, { status: 403 });
   const path = segments.join('/');
-  const patterns = { GET: /^(?:[a-f0-9]{24}(?:\/evaluation)?)?$/i, POST: /^(?:[a-f0-9]{24}\/(?:cancel|evaluation\/(?:submit|reopen|publish)))?$/i, PUT: /^[a-f0-9]{24}\/evaluation\/(?:rubric|draft)$/i, PATCH: /^[a-f0-9]{24}$/i };
+  const patterns = { GET: /^(?:[a-f0-9]{24}(?:\/evaluation)?)?$/i, POST: /^(?:[a-f0-9]{24}\/(?:cancel|evaluation\/(?:submit|reopen|publish)))?$/i, PUT: /^[a-f0-9]{24}\/evaluation\/draft$/i, PATCH: /^[a-f0-9]{24}$/i };
   if (!patterns[request.method]?.test(path)) return NextResponse.json({ message: 'Defence resource not found.' }, { status: 404 });
   const query = new URL(request.url).searchParams;
   if (segments.length === 0 && request.method === 'GET') {
-    for (const key of query.keys()) if (!['search', 'status', 'page'].includes(key) || query.getAll(key).length !== 1) return NextResponse.json({ message: 'Invalid schedule filter.' }, { status: 400 });
+    for (const key of query.keys()) if (!['search', 'status', 'page', 'sort'].includes(key) || query.getAll(key).length !== 1) return NextResponse.json({ message: 'Invalid schedule filter.' }, { status: 400 });
   }
   return forwardRoleRequest(request, `defences${path ? `/${path}` : ''}${request.method === 'GET' && !segments.length ? `?${query}` : ''}`, role);
 }

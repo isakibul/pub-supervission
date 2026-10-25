@@ -20,3 +20,7 @@ send chat, schedule a defence, submit evaluation and publish results. Verify
 recipient isolation, correct links, read persistence and mobile bell layout.
 Automated coverage: server/test/notifications.test.js, portalWorkflow.test.js,
 client/test/auth.test.mjs and browser.test.mjs.
+
+Defence notices: all accounts in the department receive a published/updated
+notice alert linking to the board. Superseded, deleted and expired notice alerts
+are withdrawn. The publishing department does not receive its own action alert.

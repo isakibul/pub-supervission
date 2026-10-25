@@ -26,4 +26,13 @@ async function save(req) {
   });
   return read(req.session.departmentId);
 }
-module.exports = { read, save, publicRubric };
+function ensureSnapshot(ledger, item, actor) {
+  if (item.evaluation?.rubric || item.evaluation?.records?.length || item.evaluation?.publication || item.status !== 'scheduled') return false;
+  const now = new Date();
+  ledger.rubricVersions ||= [];
+  if (!ledger.rubricVersions.length) ledger.rubricVersions.push({ _id: new Types.ObjectId(), version: 1, name: 'Default Evaluation Rubric', description: 'Department project and thesis evaluation.', criteria: defaultCriteria.map(criterion => ({ _id: new Types.ObjectId(), ...criterion })), createdBy: actor, createdAt: now, requestKey: 'default-evaluation-rubric' });
+  const rubric = ledger.rubricVersions.at(-1), previous = item.evaluation || {};
+  item.evaluation = { ...previous, revision: (previous.revision || 0) + 1, rubric: { id: rubric._id, version: rubric.version, name: rubric.name, description: rubric.description, criteria: JSON.parse(JSON.stringify(rubric.criteria)) }, records: previous.records || [], history: [...(previous.history || []), { _id: new Types.ObjectId(), type: 'assign', actor, createdAt: now }], publication: null };
+  return true;
+}
+module.exports = { read, save, publicRubric, defaultCriteria, ensureSnapshot };

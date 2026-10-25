@@ -11,6 +11,7 @@ async function main() {
   await connectDB();
   if (!process.env.SESSION_SECRET) throw new Error('SESSION_SECRET is required in server/.env');
   await require('./app/models/notification').init();
+  await require('./app/models/defenceNotice').init();
   await require('./app/models/department').init();
   await require('./app/models/supervisor').init();
   await require('./app/models/student').init();

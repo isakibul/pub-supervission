@@ -1,0 +1,58 @@
+SYNORIA — Defence notice board (26 October 2026)
+================================================
+Defence Schedules is now a department-wide notice board for the next defence
+announcements. A notice contains Batch, Stream, Date, Time and Venue only.
+Stream is free text: departments can use their own stream names.
+Dates and times are entered and displayed in Bangladesh time (Asia/Dhaka).
+
+Department: Publish Notice opens the form; each notice has Edit Notice/Remove.
+Student, Supervisor and Examiner: read-only notices from their own department.
+Upcoming notices sort by date/time; the nearest is labelled Next Defence.
+Expired dates are omitted from upcoming notices. Empty and retry/error states
+are supported. The board refreshes every 30 seconds while visible.
+Publishing a notice needs no project, proposal approval or examiner selection.
+It does not assign an evaluation board or create a project evaluation record.
+Existing results and legacy evaluation/detail links are preserved separately.
+
+Dashboard and notifications
+---------------------------
+Department dashboard Upcoming Defences now uses these notices, including its
+summary count and next-three preview. Links open the matching notice card.
+Account inboxes notify department members when a notice is published/updated.
+Superseded, deleted and expired notice alerts leave the visible inbox.
+
+Manual checks
+-------------
+1. Department → Defence Schedules → Publish Notice.
+2. Enter Batch 55, Stream Project, a future date, 10:30 AM and a venue.
+3. Publish. Check all five fields, Next Defence ordering and dashboard preview.
+4. Sign in as Student/Supervisor/Examiner in another browser. The same notice
+   should appear, with no Publish/Edit/Remove controls.
+5. Edit the venue/date. Try saving a stale open edit in another browser: it
+   should require refresh rather than overwrite the newer notice.
+6. Remove a notice, then refresh other accounts; it and its alert should vanish.
+7. Verify empty state, mobile layout, light/dark themes and published Results.
+
+API and automated checks
+-------------------------
+Frontend BFF: /api/defenceNotices and /api/defenceNotices/:id.
+Express: /api/auth/defenceNotices and /api/auth/defenceNotices/:id.
+GET is authenticated; POST/PATCH/DELETE require the owning Department.
+POST uses a retry key; edits/removals use the current revision.
+Department ownership is enforced by the server, not a request-body field.
+Validation rejects blank/oversized fields and invalid/past date/time values.
+
+server/test/defenceNotices.test.js covers permissions, isolation, idempotent
+publish, ordering, invalid inputs, concurrent/stale edit guards, removal,
+notifications and dashboard data. The full backend suite also verifies the
+remaining portal and backup/restore (including notices).
+client/test/auth.test.mjs verifies BFF login, CSRF and read-only Student access.
+client/test/browser.test.mjs verifies modal publication/editing, 10:30 AM →
+04:30 UTC conversion and read-only role views on desktop/mobile Chromium.
+Screenshots: client/test-results/browser/defence-notice-desktop.png and
+client/test-results/browser/defence-notice-mobile.png (synthetic test data).
+
+Examiner assignment update: Department now links approved projects to these
+notices through Projects → project → Assign Examiners. Active linked notices
+are protected from editing/removal until assignments are changed or cancelled.
+See evaluationAssignmentTest.txt for the complete workflow.
