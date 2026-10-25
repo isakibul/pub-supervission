@@ -1,0 +1,71 @@
+SYNORIA — Database backup and restore
+======================================
+
+What is preserved
+-----------------
+The tools use BSON Extended JSON inside gzip. Accounts/password hashes, project
+relationships, proposal versions, ledger histories, submissions, upload bytes,
+chat, meeting logs, rubric snapshots, evaluations, published results and indexes
+are preserved. Files live in MongoDB; there is no separate public uploads folder.
+
+Login sessions are intentionally excluded. Users sign in again after restoration.
+Env secrets, Docker configuration and brand/source assets are not database data;
+retain those separately in your own secure configuration/source backup.
+
+Consistent backup
+-----------------
+1. Stop backend and frontend processes yourself and stop any other database writers.
+   Keep MongoDB running. The --offline flag confirms this condition; the script
+   does not stop your servers or claim a consistent snapshot while writers run.
+
+2. From project root:
+   mkdir -p backups
+   cd server
+   npm run db:backup -- --database hackathon --file ../backups/hackathon-2026-10-25.jsonl.gz --offline
+
+3. Verify the archive:
+   npm run db:verify -- --file ../backups/hackathon-2026-10-25.jsonl.gz
+
+- Choose the actual source database name from your MONGODB_URI.
+- The source is read-only. An existing output file is never overwritten.
+- Backup files are created with owner-only permissions (0600).
+- The footer verifies SHA-256 plus collection/document counts. Missing/truncated
+  or altered archives fail verification.
+- The archive contains private data and password hashes; keep its permissions
+  and storage access restricted. Local backups are ignored by Git.
+
+Restore into a fresh database
+------------------------------
+1. Keep writers stopped. Use a NEW database name, e.g. hackathon_restored.
+   Do not start Mongoose/the app against that target before restoring; even
+   pre-created empty collections make it a non-empty restore target.
+
+2. From server:
+   npm run db:restore -- --database hackathon_restored --file ../backups/hackathon-2026-10-25.jsonl.gz --offline
+
+3. The tool validates the entire archive before writing, inserts BSON documents,
+   then rebuilds the recorded indexes. It refuses a non-empty target and never
+   drops/replaces an existing database. An interrupted/failed restore may leave
+   a partial NEW target; choose a fresh target for the next attempt.
+
+4. Point server/.env MONGODB_URI at /hackathon_restored (same credentials and
+   authSource), start the backend/frontend and sign in again.
+
+5. Rehearse the restored data:
+   - Coordinator project totals and supervisor loads.
+   - Old/new proposal and deliverable versions.
+   - Download an old file and compare its SHA-256 with the source copy.
+   - Chat/meeting history, rubric snapshot and published result.
+   - Student single-active-team restriction (restored unique indexes).
+
+6. Keep the previous database until your own acceptance checks pass. The tools
+   do not delete the original database or Docker volumes.
+
+Automated restore rehearsal
+----------------------------
+   cd server
+   node --test test/operations.test.js
+
+This uses random test-only databases and a temporary gzip archive, verifies file
+hashes, published result/history, unique indexes, session exclusion, corrupt-file
+rejection and non-empty-target protection, then removes only its test data.

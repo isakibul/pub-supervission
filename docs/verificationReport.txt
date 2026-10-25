@@ -1,0 +1,87 @@
+CURRENT VERIFICATION: See the reduced-scope verification entry at the end of
+this file and currentScope.txt. Earlier entries describe historical versions.
+
+SYNORIA — Step 15 verification record
+======================================
+
+Automated checks completed
+----------------------------
+PASS — server: npm test -- --test-concurrency=2
+       18 tests, 18 passed, 0 failed.
+PASS — client: npm run lint
+       Full client lint; no rule suppressions added.
+PASS — client: npm run build -- --webpack
+       All application routes built successfully.
+PASS — client: npm run test:auth
+       Full proposal-to-published-result workflow with production-mode Express,
+       role/department boundaries, BFF/file privacy, expired and revoked sessions,
+       retries/concurrency, archived history and new active workspace creation.
+PASS — client: npm run test:browser
+       Real Chromium, isolated synthetic demo database, desktop/mobile Poppins,
+       dark/light themes, no horizontal overflow on checked views, sidebar
+       hide/reopen/persistence, Escape dialogs, research tags, UI account create,
+       simulated service error/recovery, published results and archive navigation.
+PASS — server/test/operations.test.js (also part of the full suite)
+       Demo idempotency, verified BSON gzip archive, upload SHA-256 round-trip,
+       published result/history, unique index restoration, session exclusion,
+       corrupt archive rejection and refusal to overwrite a non-empty target.
+
+Browser evidence
+------------------
+client/test-results/browser/coordinator-dark.png
+client/test-results/browser/coordinator-mobile.png
+client/test-results/browser/student-mobile.png
+client/test-results/browser/examiner-result-mobile.png
+client/test-results/browser/archive-desktop.png
+
+These are generated Git-ignored screenshots of synthetic test data.
+
+Environment and boundaries
+----------------------------
+- Verified with Node.js 24.21.0; project dependencies require Node.js 20.19+.
+- Tests used random temporary databases and HTTP ports, then removed their own data.
+- User application database and existing env files were not modified.
+- Only temporary test servers were managed; user servers were not manually stopped/started.
+- Production HTTP internal-cookie configuration was verified with full BFF login;
+  real HTTPS deployment still uses its actual host/origin configuration.
+- Demo/backup/restore commands are available; no live application backup or
+  deployment was performed during this task.
+- This records automated checks and inspected browser evidence. The user's final
+  manual acceptance/rehearsal is listed in stepFifteenTest.txt.
+
+Notification extension — 25 October 2026
+---------------------------------------
+PASS — full backend suite: 19 tests, 19 passed, 0 failed.
+PASS — final webpack production build: all 57 pages generated successfully.
+PASS — focused notification suite, including archived notification deep links.
+PASS — full client lint.
+PASS — production BFF/session workflow, including notification authentication,
+       CSRF, foreign-recipient read rejection and persistent read state.
+PASS — Chromium desktop/mobile notifications, unread actions, chat deep link,
+       portrait and landscape popup bounds; screenshot inspected:
+       client/test-results/browser/notifications-mobile.png.
+Notification read state also passed the database backup/restore round-trip.
+See notificationTest.txt for delivery behavior and manual acceptance steps.
+
+Reduced scope — 25 October 2026
+--------------------------------
+All-role removal: Project Archive, Final Submission, Meeting Logs, Reports &
+Deliverables and Milestones. Removed pages, APIs, feature implementations,
+upload/download handling and related notification activity.
+Defences now use the approved proposal version; board privacy and scheduling
+conflict checks remain. Published results complete the project and release load.
+
+PASS — full reduced backend suite: 12 tests, 12 passed, 0 failed.
+PASS — focused compatibility checks: retired notifications and archive links,
+       approved-proposal scheduling, private evaluation and publication.
+PASS — full frontend lint and webpack production build.
+PASS — production BFF integration: login, teams, proposal revision/approval,
+       scheduling, rubric, examiner submission, publication and removed APIs.
+PASS — Chromium: reduced navigation and removed-page 404s for all affected
+       roles; direct student chat, supervisor conversation selection, mobile
+       scrolling, notifications, published results and error recovery.
+
+The revised demo seeder and backup/restore checks also pass. Old step guides
+are explicitly marked historical. Current manual checks: currentScope.txt.
+No live application records or environment files were modified. Tests used
+isolated temporary databases and servers.

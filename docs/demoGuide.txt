@@ -1,0 +1,80 @@
+CURRENT SCOPE UPDATE: The seeder now creates accounts, teams, approved proposals,
+private chat, defence schedules and published results only. It does not create
+uploads, milestones, report submissions, meeting logs or final packages.
+See currentScope.txt; the prior walkthrough below is historical.
+
+SYNORIA — Demo data and rehearsal
+==================================
+
+Seed safely
+-----------
+From server:
+   npm run seed:demo
+
+- Uses MONGODB_URI credentials but writes only to a separate synoria_demo database.
+- Override DEMO_DB_NAME only with another name ending in _demo.
+- Refuses non-empty databases that do not contain its completed demo marker.
+- Repeating a successful seed leaves existing demo data and passwords unchanged.
+- Never drops your application database and has no reset/force-delete option.
+- Generated PDFs and the ZIP code sample are synthetic demonstration artifacts.
+
+Fresh demo credentials
+----------------------
+Default local demo password: SynoriaDemo!2026
+To choose a different fresh-demo password:
+   DEMO_PASSWORD='YourOwnDemoPasswordHere' npm run seed:demo
+
+Accounts:
+   coordinator@demo.synoria.test   Department / Coordinator
+   supervisor1@demo.synoria.test  Dr Ayesha Rahman (at-risk project)
+   supervisor2@demo.synoria.test  Dr Farhan Ahmed (final/defence/result projects)
+   examiner1@demo.synoria.test    Dr Nusrat Islam
+   examiner2@demo.synoria.test    Dr Kamal Hasan
+   student1@demo.synoria.test     Draft workspace leader
+   student2@demo.synoria.test     Submitted proposal, awaiting assignment
+   student3@demo.synoria.test     Active at-risk project leader
+   student4@demo.synoria.test     Active at-risk project member
+   student5@demo.synoria.test     Defence-ready project
+   student6@demo.synoria.test     Scheduled defence
+   student7@demo.synoria.test     Archived project / published result
+   student8@demo.synoria.test     Archived team member; pending draft invitation
+
+If demo passwords were changed after seeding, rerunning seed does not reset them.
+Use a new _demo database for a fresh rehearsal if needed.
+
+Run the demo without editing your normal env files
+--------------------------------------------------
+Use a separate browser profile, since localhost cookies are not separated by port.
+Stop your existing frontend dev process before starting another Next dev process
+from the same client directory. Choose unused ports yourself.
+
+Backend terminal (from server):
+   MONGODB_URI='mongodb://root:localpassword@127.0.0.1:27017/synoria_demo?authSource=admin' PORT=4100 npm start
+
+Frontend terminal (from client):
+   API_URL=http://127.0.0.1:4100 NEXTAUTH_URL=http://localhost:3100 npm run dev -- --port 3100
+
+Open http://localhost:3100 in the demo browser profile. These environment overrides
+apply to those terminal commands only. Existing server/.env and client/.env.local
+are unchanged. Stop these processes yourself when finished.
+
+10-minute rehearsal
+---------------------
+1. Coordinator dashboard: six project stages, supervisor loads, risk reasons,
+   search/filter and Defence Ready count.
+2. At-risk project: overdue milestones, latest report blocker, evidence download,
+   supervisor feedback and overdue meeting follow-up.
+3. Supervisor1: assigned project, milestone responsibilities and private chat.
+4. Student3: report/version history, feedback, meeting log and chat unread state.
+5. Student5 + Supervisor2: approved final checklist/package and readiness.
+6. Coordinator: schedule Student5's ready project with active board members.
+   Student6 already has a future schedule for immediate viewing/rescheduling.
+7. Examiner1/2: assigned scheduled package and evaluation rubric snapshot.
+8. Student7 / Examiner / Coordinator Results: published 82 / 100, criterion
+   breakdown, submitted board feedback and preserved original report version.
+9. Student7 Project Archive: proposal, milestones, final versions and timeline.
+10. Theme switch, mobile menu, collapse/reopen sidebar, modal keyboard dismissal.
+
+For the complete proposal-to-result rehearsal using fresh accounts, follow
+stepOneTest.txt through stepFourteenTest.txt and the final checklist in
+stepFifteenTest.txt. Automated tests also execute the complete workflow.

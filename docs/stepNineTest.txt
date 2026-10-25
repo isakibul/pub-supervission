@@ -1,0 +1,77 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 9 — Private project chat এবং unread indicator
+=================================================
+
+প্রস্তুতি
+---------
+- Backend ও frontend restart করো; MongoDB চালু রাখো।
+- একই team-এর Student ও assigned Supervisor-এর জন্য আলাদা browser/private window ব্যবহার করো।
+- Chat sidebar-এর Project Chat, dashboard-এর chat card এবং proposal/project list-এর link থেকে খোলা যাবে।
+
+১. Team conversation
+--------------------
+- Student থেকে Project Chat → নিজের project খোলো।
+- Message লিখে Send Message অথবা Enter দাও। Shift + Enter-এ নতুন line হবে।
+- Team-এর অন্য সদস্য ও assigned Supervisor একই message দেখতে পারবে।
+- Sender name/role এবং Bangladesh time-এ timestamp থাকবে।
+- Page refresh বা sign out/sign in করলেও message থাকবে।
+- Draft team-ও proposal approval-এর আগে নিজেদের মধ্যে chat করতে পারবে।
+- Supervisor assigned হওয়ার আগে Participants-এ সেটি স্পষ্ট দেখাবে।
+
+২. Unread count
+---------------
+- Supervisor chat না খুলে dashboard বা অন্য page-এ থাকুক। Student message পাঠাও।
+- Sidebar badge এবং dashboard/inbox-এ unread count বাড়বে।
+- নিজের পাঠানো message নিজের unread count বাড়াবে না।
+- Chat খোলা, tab সামনে এবং message history-এর নিচে থাকলে read marker এগোবে।
+- Chat পড়লে নিজের unread count কমবে; অন্য user-এর count বদলাবে না।
+- Background tab বা অন্য page-এ থাকলে নতুন message নিজে থেকে read হবে না।
+- পুরোনো message পড়ার জন্য উপরে scroll করে থাকলে নতুন message এলে New Messages button থাকবে।
+- New Messages চাপলে নিচে যাবে এবং পড়া message-এর unread সরে যাবে।
+- অন্য tab-এ পড়লেও read state sync হবে। Refresh/sign in-এর পর read state থাকবে।
+
+৩. History এবং pagination
+-------------------------
+- Conversation-এ বেশি message থাকলে Load Earlier Messages থাকবে।
+- এটি চাপলে আগের messages দেখা যাবে; নতুন messages হারাবে বা duplicate হবে না।
+- Conversation sequence অনুযায়ী messages সাজানো থাকবে।
+- পুরোনো read request পরে পৌঁছালেও last-read marker পিছিয়ে যাবে না।
+
+৪. Retry ও validation
+---------------------
+- খালি/শুধু space অথবা ২০০০ character-এর বেশি message আটকাবে।
+- Connection সমস্যায় send ব্যর্থ হলে draft থাকবে; একই text retry করা যাবে।
+- Response হারালেও একই send retry key-তে একটি message-ই save হবে।
+- Send button processing-এর সময় disabled থাকবে।
+- Message-এর content text হিসেবে দেখাবে; HTML/script execute হবে না।
+- Existing messages edit/delete করার API এই step-এ নেই।
+
+৫. Access control
+-----------------
+- অন্য team-এর Student project/chat ID দিয়ে conversation খুলতে পারবে না।
+- অন্য department বা unassigned Supervisor chat পড়তে/পাঠাতে পারবে না।
+- Coordinator এবং Examiner-এর private chat access নেই।
+- Supervisor reassign করলে পুরোনো Supervisor-এর নতুন read/send/read-marker request আটকাবে।
+- নতুন Supervisor পুরোনো conversation পাবে; sender history অক্ষত থাকবে।
+- Draft team member leave/remove হলে সে আর chat access পাবে না। বাকিদের history থাকবে।
+- Account deactivate করলে chat API session-ও বাতিল হবে।
+- Archived/inactive project-এর chat read-only থাকবে; inbox থেকে inactive project বাদ যাবে।
+
+Update behaviour
+----------------
+- Open chat নতুন messages প্রায় ৩ সেকেন্ড অন্তর fetch করে।
+- Sidebar/inbox unread প্রায় ১০ সেকেন্ড অন্তর, focus/read action-এর পরও refresh হয়।
+- Background tab-এ regular polling বন্ধ থাকে; সামনে ফিরলে update আসে।
+- এটি saved text chat; chat file attachment এই step-এর অংশ নয়।
+  Academic files Reports & Deliverables-এ versionসহ upload করা যাবে।
+
+Automated checks
+----------------
+- server: npm test -- --test-concurrency=2
+- client: npm run build -- --webpack
+- client: npm run test:auth
+- Tests আলাদা temporary database/server ব্যবহার করে; শেষে পরিষ্কার করে।
+
+Step 10-এর meeting log এখনো শুরু হয়নি।

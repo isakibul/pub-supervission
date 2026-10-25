@@ -1,0 +1,110 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 13 — Defence schedule এবং evaluation board
+=================================================
+
+প্রস্তুতি
+---------
+- MongoDB চালু রাখো; backend/frontend নিজের port-এ restart করো।
+- Step 12 থেকে Supervisor-approved final package / Defence Ready project লাগবে।
+- Department-এর অন্তত একটি active Examiner account থাকতে হবে।
+- Coordinator, Student, Supervisor ও Examiner sidebar-এ Defence Schedules menu আছে।
+- Examiner dashboard-এও নিজের assigned schedule list থাকবে।
+
+১. Schedule তৈরি
+-----------------
+- Department → Defence Schedules → Schedule Defence।
+- Defence Ready project select করো; নির্দিষ্ট approved package version দেখাবে।
+- Bangladesh time-এ future date/time এবং ১৫–৪৮০ মিনিট duration দাও।
+- Venue অথবা HTTP/HTTPS meeting link দাও; চাইলে দুটোই দিতে পারো।
+- নিজের department-এর ১–১০টি distinct active Examiner select করো।
+- Save করলে dedicated defence detail page ও সব সংশ্লিষ্ট account-এ schedule দেখা যাবে।
+- একই project-এর একটির বেশি active schedule হবে না; সময় বদলাতে Reschedule ব্যবহার করো।
+- Missing/unapproved final package, inactive Examiner বা অন্য department-এর project দিয়ে save হবে না।
+
+২. Conflict policy
+-------------------
+- Conflict checking প্রতিটি department-এর নিজস্ব venues/meeting rooms-এর জন্য প্রযোজ্য।
+- Venue name-এ case/extra whitespace পার্থক্য থাকলেও একই resource ধরা হবে।
+- একই meeting URL path-এর query/fragment বদলালেও একই meeting room ধরা হবে।
+- Overlap অবস্থায় একই venue/link, একই Examiner অথবা একই team member থাকলে save হবে না।
+- দুটি slot-এর একটি শেষ হওয়ার সময়েই অন্যটি শুরু হতে পারে; এতে overlap হবে না।
+- আলাদা venue, board ও team একই সময়ে defence করতে পারবে।
+- Room names department-scoped; shared campus-wide room catalog এখন নেই।
+- একই সময়ে দুই request একই resource নিতে চাইলে শুধু একটি commit হবে।
+
+৩. Schedule list ও detail
+--------------------------
+- Project/title/venue/Examiner name দিয়ে search ও Scheduled/Cancelled filter ব্যবহার করো।
+- ২০টির বেশি schedule থাকলে pagination ব্যবহার করো।
+- Schedule name click করে date/time, duration, venue/link, board ও team দেখো।
+- Meeting link শুধু সক্রিয় schedule-এ Open Meeting Link দিয়ে খোলা যাবে।
+- Times সব জায়গায় Asia/Dhaka অনুযায়ী দেখাবে।
+- Visible list/detail প্রতি ৩০ সেকেন্ডে update হবে; Refresh দিয়েও নতুন তথ্য পাওয়া যাবে।
+- Student শুধু নিজের project; Supervisor শুধু বর্তমানে assigned project-এর schedule পাবে।
+- অন্য department-এর কোনো schedule এখানে আসবে না।
+
+৪. Approved final package ও Examiner access
+---------------------------------------------
+- Board-এ থাকা Examiner দিয়ে login করো → Defence Schedules → assigned defence।
+- সেই defence-এর approved final package, approved scope ও included files দেখবে।
+- Scheduled package-এর files download করো।
+- আগের final item version package-এ included না থাকলে Examiner সেই file পাবে না।
+- Progress report, unsubmitted/staged upload বা অন্য project-এর file পাবে না।
+- Unassigned Examiner schedule ID বা file URL বসিয়েও access পাবে না।
+- Examiner private chat, project meeting notes বা Coordinator monitoring পাবে না।
+- Student/Supervisor/Examiner schedule create/edit/cancel করতে পারবে না।
+
+৫. Final package lock ও lifecycle
+----------------------------------
+- Schedule তৈরি হলে project status Defence Scheduled হবে।
+- Defence Ready count/filter থেকে scheduled project সরে যাবে; status summary-তে Defence Scheduled আসবে।
+- Final package নির্দিষ্ট approved version-এর সঙ্গে bind থাকবে।
+- Supervisor final package reopen করতে পারবে না যতক্ষণ active defence schedule আছে।
+- প্রয়োজন হলে Coordinator আগে Cancel Defence করবে; তারপর Supervisor final revision চাইতে পারবে।
+- Defence scheduling হলে Supervisor load ছাড়বে না; archive flow Step 14-এ হবে।
+
+৬. Reschedule এবং board change
+--------------------------------
+- Coordinator defence detail → Reschedule Defence।
+- Date/time, duration, venue/link, board পরিবর্তন করে reason দাও।
+- Conflict থাকলে পরিবর্তন save হবে না; পুরোনো schedule অক্ষত থাকবে।
+- সফল হলে history-তে নতুন version এবং reason থাকবে।
+- আগের date, board, venue/link history expand করে দেখো।
+- Board থেকে Examiner remove করলে তার নতুন schedule/file access বন্ধ হবে।
+- নতুন assigned Examiner approved package দেখতে পারবে।
+- Stale form থাকলে conflict/revision message আসবে; Refresh করে আবার খোলো।
+
+৭. Cancel ও নতুন schedule
+--------------------------
+- Coordinator detail → Cancel Defence → reason দিয়ে confirm করো।
+- Schedule Cancelled হবে; আগের history ও reason থাকবে।
+- Slot resources release হবে; একই সময়/venue অন্য project ব্যবহার করতে পারবে।
+- পুরোনো board Examiner cancelled schedule-এর metadata দেখতে পারবে,
+  কিন্তু cancelled defence-এর final package/files আর খুলতে পারবে না।
+- Team ও Supervisor নিজেদের cancellation notice/history দেখবে।
+- Project আবার Final Submitted / Defence Ready হবে যদি package approval বহাল থাকে।
+- প্রয়োজন হলে নতুন active schedule বানাতে পারবে; cancelled record delete হবে না।
+- Coordinator cancelled schedule-এর package history দেখতে পারবে।
+
+৮. Account privacy ও UI
+-------------------------
+- Examiner deactivate করলে তার চলমান session দিয়েও schedule/file access বন্ধ হবে।
+- Reschedule করার আগে inactive board member-এর active replacement select করতে হবে।
+- অন্য department দিয়ে schedule ID বা file ID বদলে access চেষ্টা করো—পাবে না।
+- Light/dark mode, mobile, long venue/name এবং empty schedule list পরীক্ষা করো।
+- Action form modal হবে; success/error alert এবং ডানে action buttons থাকবে।
+- Backend unavailable হলে error দেখাবে; server চালু করে Refresh করো।
+
+Automated checks
+----------------
+- server/test/defences.test.js: readiness, validation, department/team/board boundaries,
+  venue/link/examiner/team conflicts, adjacent slots, concurrent reservations,
+  schedule বনাম final-revision race, duplicate retry, reschedule/cancel history,
+  exact-package download, removed/deactivated Examiner এবং private chat denial।
+- client/test/auth.test.mjs: Coordinator schedule → Student/Supervisor views → Examiner login
+  → approved-only download → board replacement → cancellation ও readiness restore।
+- Backend regression suite, frontend production build এবং নতুন defence UI/API files-এর lint।
+
+Step 14 শুরু হয়নি। Rubric evaluation, marks/result এবং archive পরের step-এ হবে।

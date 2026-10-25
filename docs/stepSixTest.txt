@@ -1,0 +1,91 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 6 — Milestone, deadline এবং member responsibility
+=====================================================
+
+প্রস্তুতি
+---------
+- Backend ও frontend restart করো; MongoDB চালু রাখো।
+- Approved proposal এবং assigned Supervisor-সহ active project লাগবে।
+- আগের ধাপে approved project থাকলেও default milestones যোগ হবে; migration লাগবে না।
+
+১. Default plan এবং access
+--------------------------
+- Supervisor থেকে Assigned Projects → Open Milestones খোলো।
+- Proposal detail থেকেও Open Milestones পাওয়া যাবে।
+- Default milestones: Literature Review, Design, Implementation, Draft Report, Final Report।
+- Refresh করলে একই milestones থাকবে; duplicate হবে না।
+- Proposal approve না হলে milestone planning বন্ধ থাকবে।
+- Student sidebar-এর Milestones থেকে নিজের project-এর plan দেখবে।
+- Milestone title click করলে dedicated detail page ও history খুলবে।
+
+২. Deadline ও responsibility
+----------------------------
+- Supervisor থেকে Edit Milestone খোলো।
+- Title/description, deadline, position ও responsible member নির্বাচন করে save করো।
+- এক বা একাধিক active team member বেছে নেওয়া যাবে।
+- বাইরের team/department-এর Student অথবা inactive account দেওয়া যাবে না।
+- Deadline Bangladesh time-এ input হবে এবং Asia/Dhaka সময়েই দেখাবে।
+- উদাহরণ: ২৫ অক্টোবর রাত ১১:৫৯ দিলে refresh-এর পরও একই local সময় থাকবে।
+- Deadline ও responsible member ছাড়া default milestone-এর কাজ শুরু করা যাবে না।
+
+৩. Add এবং reorder
+------------------
+- Add Milestone দিয়ে project অনুযায়ী নতুন milestone যোগ করো।
+- Position দিয়ে শুরু/মাঝখানে/শেষে বসানো যাবে।
+- List-এর Move Up / Move Down দিয়ে order বদলাও; refresh করেও order থাকবে।
+- Invalid position, খালি title বা missing responsibility save হবে না।
+- দুটি tab থেকে একই plan edit করলে stale tab-এর update আটকাবে।
+  Refresh Milestones দিয়ে সর্বশেষ plan নিয়ে আবার চেষ্টা করো।
+
+৪. Student status workflow
+-------------------------
+- Responsible Student দিয়ে sign in করো; My Responsibilities Only filter ব্যবহার করো।
+- Pending → Start Work করলে In Progress হবে।
+- Submit For Review করলে Submitted হবে।
+- Team-এর অন্য member plan দেখতে পারবে; দায়িত্বে না থাকলে status action পাবে না।
+- API দিয়েও Student নিজে milestone approve করতে পারবে না।
+
+৫. Supervisor review
+--------------------
+- Submitted milestone-এ Request Revision অথবা Approve Milestone থাকবে।
+- Revision request-এর কারণ বাধ্যতামূলক।
+- Responsible Student আবার Start Work বা Submit For Review করতে পারবে।
+- Supervisor approve করলে Approved হবে; পুরোনো status changes ও note history-তে থাকবে।
+- Submitted অবস্থায় metadata edit করতে চাইলে আগে revision চাইতে হবে।
+- Approved milestone-এর details/status lock থাকবে। Presentation order বদলানো যাবে।
+
+৬. Overdue
+----------
+- Supervisor দিয়ে একটি অসমাপ্ত milestone-এর deadline অতীতে সেট করো।
+- Student ও Supervisor list/detail-এ Overdue দেখাবে।
+- Submitted কাজও approval না হওয়া পর্যন্ত deadline পার হলে Overdue থাকবে।
+- Approve করলে deadline অতীতে থাকলেও Overdue আর থাকবে না।
+- Deadline না থাকা default milestone overdue হবে না; Not Scheduled দেখাবে।
+- Page খোলা থাকলে overdue clock প্রতি ৩০ সেকেন্ডে update হবে; refresh-এ server হিসাবও আসবে।
+
+৭. Permission এবং history preservation
+--------------------------------------
+- অন্য Student team workspace/milestone ID বদলিয়েও detail দেখতে পারবে না।
+- Unassigned Supervisor milestone দেখতে বা edit করতে পারবে না।
+- Reassign করলে পুরোনো Supervisor access হারাবে; নতুন Supervisor একই plan/history পাবে।
+- Coordinator/Examiner এখন Student/Supervisor milestone API ব্যবহার করতে পারবে না।
+  Coordinator-এর monitoring view নির্ধারিত পরের ধাপে যোগ হবে।
+- Proposal scope revision/নতুন approval হলে existing milestone progress reset হবে না।
+- Archived/inactive project-এর milestone পরিবর্তন করা যাবে না।
+
+এই step-এর সীমা
+---------------
+- এখন milestone planning ও status/review workflow test করবে।
+- Progress report, evidence এবং versioned file upload Step 7-এ যোগ হবে।
+- Submission-specific feedback/approval Step 8-এ এই workflow-এর সঙ্গে যুক্ত হবে।
+
+Automated checks
+----------------
+- server: npm test
+- client: npm run build -- --webpack
+- client: npm run test:auth
+- Temporary test server/database শেষে পরিষ্কার হয়; তোমার server নিজে চালাবে।
+
+Step 7 শুরু হবে তুমি বললে।

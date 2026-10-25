@@ -1,0 +1,135 @@
+SYNORIA — Run and test guide
+Current features and manual checks: currentScope.txt.
+============================
+
+Requirements
+------------
+- Node.js 20.19+; this workspace was verified with Node.js 24.
+- npm, Docker Compose, and the existing MongoDB 7.0 compose image.
+- Commands below start from this project root unless stated otherwise.
+- Backend and frontend remain separate processes. Choose your own ports.
+
+First setup
+-----------
+1. Install packages:
+   cd server
+   npm ci
+   cd ../client
+   npm ci
+   cd ..
+
+2. If env files do not already exist, copy examples:
+   cp -n server/.env.example server/.env
+   cp -n client/.env.example client/.env.local
+   Do not replace an existing env file.
+
+3. Set independent long random SESSION_SECRET and NEXTAUTH_SECRET values.
+   Generate each with:
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+
+4. Configure server/.env:
+   PORT=4000
+   HOST=127.0.0.1
+   MONGODB_URI=mongodb://root:localpassword@127.0.0.1:27017/hackathon?authSource=admin
+   SESSION_SECRET=<your-server-secret>
+   SESSION_COOKIE_SECURE=false
+
+5. Configure client/.env.local:
+   API_URL=http://127.0.0.1:4000
+   NEXTAUTH_URL=http://localhost:3000
+   NEXTAUTH_SECRET=<your-client-secret>
+   API_URL must match the actual backend port. NEXTAUTH_URL must match the exact
+   browser origin, including scheme, hostname and frontend port.
+
+Run development
+---------------
+The in-app notification inbox needs no additional service or environment
+variables. Restart your own backend/frontend processes after updating the code.
+See notificationTest.txt for coverage, delivery timing and manual checks.
+
+1. MongoDB + database viewer:
+   docker compose up -d
+   Viewer: http://localhost:8081 (local compose credentials: admin / admin).
+
+2. Backend, in a terminal:
+   cd server
+   npm run dev
+   PORT can be overridden, e.g. PORT=4100 npm run dev.
+
+3. Frontend, in another terminal:
+   cd client
+   npm run dev -- --port 3000
+   Webpack is used in development to avoid the earlier Turbopack reload loop.
+
+4. Open http://localhost:3000. Register the Department/Coordinator account,
+   then create Supervisor, Student and Examiner accounts from that department.
+
+Production-mode local rehearsal
+-------------------------------
+- Backend:
+  cd server
+  NODE_ENV=production npm start
+- Frontend:
+  cd client
+  npm run build -- --webpack
+  npm start -- --port 3000
+- Express defaults to private loopback HTTP. Its internal session cookie stays
+  inside NextAuth's encrypted JWT, so SESSION_COOKIE_SECURE=false is intentional
+  for this private HTTP hop, including a production-mode local rehearsal.
+- NextAuth owns the browser cookie. For an HTTPS deployment set NEXTAUTH_URL to
+  the actual HTTPS origin. Keep Express private; for separate containers select
+  HOST/API_URL for their private network explicitly.
+- SESSION_COOKIE_SECURE=true requires the Express hop itself to be HTTPS-aware;
+  do not enable it on plain loopback HTTP.
+
+Tests
+-----
+MongoDB must be reachable through server/.env. Tests use random isolated databases
+and temporary ports; they never overwrite the configured application database.
+
+Backend:
+   cd server
+   npm test -- --test-concurrency=2
+
+Frontend:
+   cd client
+   npm run lint
+   npm run build -- --webpack
+   npm run test:auth
+   npm run test:browser
+
+For a fresh browser environment, install Chromium once:
+   cd client
+   npx playwright install chromium
+For Chromium plus Linux system dependencies, use:
+   npx playwright install --with-deps chromium
+Browser screenshots are written to client/test-results/browser/ and are ignored
+by Git. They contain synthetic demo data only.
+
+- test:auth covers the complete API/BFF workflow with a production-mode backend:
+  roles, revoked/expired sessions, teams, proposals, capacity, reviews, milestones,
+  file versions, feedback, chat, meetings, final packages, defences, evaluations,
+  publication, archive and new team creation.
+- test:browser covers real login, desktop/mobile layout, Poppins, light/dark mode,
+  sidebar reopen/persistence, modal keyboard closing, tags, account creation,
+  server-error recovery and published/archived views.
+- Backend test concurrency 2 avoids unnecessary CPU contention in bcrypt tests.
+- Do not run two production builds against the same client/.next simultaneously.
+
+Demo, backup and final review
+-----------------------------
+- demoGuide.txt: separate demo database and role-by-role rehearsal.
+- backupRestore.txt: verified backup/restore without overwriting a database.
+- requirementChecklist.txt: requirement-to-implementation/test mapping.
+- stepFifteenTest.txt: final manual acceptance checks.
+
+If something fails
+------------------
+- Workspace Unavailable: check MongoDB, the backend process and client API_URL.
+- API unavailable: restart the backend after adding a new route.
+- Invalid request origin: check NEXTAUTH_URL against the browser URL exactly.
+- Cookie/session errors: check both secrets and port/origin settings, then sign in again.
+- After changing env or dev/build config, restart the corresponding process.
+- A 429 sign-in response means the unchanged 20-attempt/15-minute login limiter
+  was reached. Use separate saved browser sessions for the demo instead of
+  repeatedly signing in to switch roles.

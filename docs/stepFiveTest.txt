@@ -1,0 +1,76 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 5 — Proposal review, revision এবং approved scope
+====================================================
+
+প্রস্তুতি
+---------
+- Backend ও frontend restart করো; MongoDB চালু থাকবে।
+- Step 3 অনুযায়ী submitted proposal এবং Step 4 অনুযায়ী assigned Supervisor লাগবে।
+- আগের workspace, submission ও assignment ব্যবহার করা যাবে; migration লাগবে না।
+
+১. Supervisor review
+--------------------
+- Assigned Supervisor দিয়ে sign in করে Assigned Projects থেকে proposal খোলো।
+- Review Proposal section-এ বর্তমান version number দেখবে।
+- Approve / Reject / Request Revision নির্বাচন করা যাবে।
+- Reject বা Request Revision-এর জন্য reason বাধ্যতামূলক; সর্বোচ্চ ২০০০ character।
+- Review confirm করলে decision, comment, reviewer name ও timestamp সংরক্ষিত হবে।
+- একই submitted version-এ দ্বিতীয় decision দিয়ে আগেরটি বদলানো যাবে না।
+
+২. Revision request → resubmit
+------------------------------
+- প্রথমে Request Revision দাও এবং কী বদলাতে হবে লিখে save করো।
+- Team Leader দিয়ে My Proposal খোলো; এবার draft edit করা যাবে।
+- অন্য team member saved revision draft দেখতে পারবে, edit/submit করতে পারবে না।
+- Title/abstract/area/preference বদলে Save Draft, তারপর Submit Proposal করো।
+- নতুন submission Version 2 হবে; Version 1 এবং তার feedback অক্ষত থাকবে।
+- Submission History খুলে প্রতিটি পুরোনো version-এর পুরো লেখা ও team snapshot দেখো।
+- নতুন version-এর status Pending Review হবে; আগের version-এর decision নতুনটিতে লাগবে না।
+- Revision চললেও team invite/remove/leave lock থাকবে।
+
+৩. Approval এবং active project
+-------------------------------
+- Supervisor থেকে latest version Approve করো।
+- Student, Supervisor ও Coordinator view-তে Approved এবং Active Project দেখাবে।
+- Approved Scope section-এ approved version, পুরো proposal, team ও approving Supervisor থাকবে।
+- সাধারণ edit/save বন্ধ থাকবে। পুরোনো submitted version overwrite হবে না।
+- Supervisor/member profile-এর নাম পরে বদলালেও saved scope snapshot-এর নাম বদলাবে না।
+
+৪. Approved scope পরিবর্তন
+---------------------------
+- Approved proposal-এ Team Leader থেকে Start Scope Change চাপো।
+- কারণ লিখে confirm করলে revision draft খুলবে।
+- Draft edit/save করে নতুন version submit করো।
+- নতুন version Pending Review হলেও আগের Approved Scope কার্যকর থাকবে।
+- Supervisor নতুন version approve করলে নতুন scope কার্যকর হবে; পুরোনো approval/history থাকবে।
+- নতুন scope version reject হলে আগের approved scope থাকবে।
+- Preference বদলালেই assigned Supervisor বদলাবে না; Coordinator assignment নিয়ন্ত্রণ করবে।
+
+৫. Rejection
+------------
+- অন্য একটি pending proposal Reject করে কারণ লেখো।
+- Rejected status এবং comment সংশ্লিষ্ট সবার history-তে থাকবে।
+- Rejection draft edit খুলবে না; শুধু Request Revision edit করার সুযোগ দেয়।
+- Rejected version নিজে থেকে পুনরায় submit/review করা যাবে না। প্রয়োজনে Coordinator-এর সঙ্গে যোগাযোগ করবে।
+- Assignment সরানো বা project archive না হওয়া পর্যন্ত load/team reservation বজায় থাকবে।
+
+৬. Permission এবং concurrent action
+-----------------------------------
+- Unassigned বা আগের Supervisor review করতে পারবে না।
+- Student, Coordinator এবং Examiner Supervisor review API ব্যবহার করতে পারবে না।
+- অন্য team/department-এর proposal বা review history দেখা যাবে না।
+- একই version-এর concurrent approve/revision decision থেকে শুধু একটি সংরক্ষিত হবে।
+- একই revision দুবার submit করলে শুধু একটি নতুন version হবে।
+- Reassignment এবং review একই সময়ে হলেও assignment-এর permission যাচাই করে review সংরক্ষিত হবে।
+- পুরোনো version-এর review নতুন submitted version-এ দেওয়া যাবে না।
+
+Automated checks
+----------------
+- server: npm test
+- client: npm run build -- --webpack
+- client: npm run test:auth
+- Tests আলাদা temporary server/database ব্যবহার করে; শেষে পরিষ্কার করে।
+
+Step 6-এর milestone/deadline/responsibility feature এখনো শুরু হয়নি।

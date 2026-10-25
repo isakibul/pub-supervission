@@ -1,0 +1,118 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 12 — Final submission checklist এবং defence readiness
+===========================================================
+
+প্রস্তুতি
+---------
+- MongoDB চালু রাখো। Backend ও frontend নিজের পছন্দের port-এ restart করো।
+- Approved proposal, project team ও assigned Supervisor লাগবে।
+- Student ও Supervisor sidebar-এ নতুন Final Submission menu থাকবে।
+- Supervisor project/proposal detail থেকেও Final Submission খোলা যাবে।
+- আলাদা browser/profile দিয়ে Student, Supervisor ও Department account test করতে পারো।
+
+১. Checklist policy
+-------------------
+- Supervisor → Final Submission → Project select → Checklist Policy।
+- Default-এ Final Report, Code, Poster ও Similarity Report সব required।
+- Final Report সবসময় required; বাকিগুলো project/thesis অনুযায়ী optional করা যাবে।
+- Policy save করলে Student-এর checklist-এ Required/Optional বদলাবে।
+- Student/Coordinator policy বদলাতে পারবে না।
+- Final package submit হলে policy lock হবে; revision request ছাড়া বদলানো যাবে না।
+- প্রতিটি submitted package নিজের policy snapshot রাখবে; পরে policy বদলালেও পুরোনোটা থাকবে।
+
+২. Final item upload এবং version history
+----------------------------------------
+- Student → Final Submission → সংশ্লিষ্ট item-এর Upload Files।
+- Final Report: PDF/DOCX। Code: ZIP। Poster: PDF/PNG/JPG। Similarity Report: PDF।
+- প্রতি item version-এ ১–৫টি file, প্রতিটি সর্বোচ্চ ১০ MB, মোট সর্বোচ্চ ৩০ MB।
+- Optional version notes দেওয়া যাবে; Publish Item Version চাপো।
+- Team-এর যেকোনো member final item publish করতে পারবে।
+- Add New Version দিয়ে নতুন report upload করো। চাইলে আগের file retain করতে পারো।
+- Version 1 এবং Version 2 আলাদা থাকবে; উভয় file download করে দেখো।
+- Refresh/sign out/sign in-এর পরেও versions থাকবে।
+- অন্য member-এর upload হয়েছে কিন্তু publish হয়নি—এমন file ব্যবহার করা যাবে না।
+- Similarity Report শুধু document upload; automatic plagiarism/similarity checking নেই।
+
+৩. Readiness gate
+------------------
+- Required file missing থাকলে Team Leader final package submit করতে পারবে না।
+- কোনো milestone Pending/In Progress/Submitted/Revision Requested থাকলে final submit হবে না।
+- Project-এর সব নির্ধারিত milestone Supervisor approve করবে।
+- Latest proposal approved হতে হবে; pending scope change/revision থাকলে final submit বন্ধ।
+- Assigned Supervisor লাগবে।
+- Checklist complete হলে Team Leader-এর Submit Final Package button আসবে।
+- অন্য team member item upload করতে পারবে, কিন্তু package submit করতে পারবে না।
+
+৪. Final package snapshot ও lock
+--------------------------------
+- Team Leader Submit Final Package → confirmation modal → Submit Package।
+- Package Version 1 তৈরি হবে; status Final Submitted / Awaiting Supervisor Review হবে।
+- Package-এ তখনকার latest item versions, required policy, approved scope version,
+  milestone approvals ও submitted by/time থাকবে।
+- Submitted package-এর files/scope/milestone approval আর সরাসরি বদলানো যাবে না।
+- Reports & Deliverables এবং Milestones history দেখা/download করা যাবে; write action lock থাকবে।
+- Final package submit-এর পর milestone যোগ করা বা scope change শুরু করাও blocked থাকবে।
+- একই request retry হলে duplicate package/version হবে না।
+- Concurrent change হলে stale revision error আসবে; Refresh করে আবার খোলো।
+
+৫. Supervisor revision → resubmission
+--------------------------------------
+- Assigned Supervisor Final Submission থেকে latest package দেখবে।
+- Request Revision দিয়ে স্পষ্ট reason দেবে। Reason ছাড়া request হবে না।
+- Student Final Submission refresh করলে reason ও Revision Requested status দেখবে।
+- Project আবার Active হবে; final items, policy ও প্রয়োজনীয় project work reopen হবে।
+- নতুন report version publish করে Team Leader Package Version 2 submit করবে।
+- Package Version 1, তার original report ও revision feedback অক্ষত থাকবে।
+- Version 2 নিজে থেকেই approved হবে না; আবার Supervisor review লাগবে।
+- পুরোনো package-এ নতুন approval দেওয়া যাবে না।
+
+৬. Defence readiness approval
+-------------------------------
+- Supervisor latest package → Approve Defence Readiness → review notes → Approve Package।
+- Student ও Supervisor-এর page-এ Defence Ready দেখাবে।
+- Final package locked থাকবে; project lifecycle Final Submitted থাকবে।
+- Coordinator dashboard-এ Defence Ready count বাড়বে।
+- Projects → Risk filter → Defence Ready → Apply Filters দিয়ে project খুঁজে পাবে।
+- Project detail → Final Package থেকে packages, files, snapshot ও review history দেখবে।
+- Coordinator final file-এর পুরোনো version-ও download করতে পারবে।
+- Defence-ready হলেও Supervisor-এর active load থাকবে; archive হলে release হবে।
+
+৭. Approval-এর পরে revision
+-----------------------------
+- Supervisor Reopen For Revision দিয়ে reason দেবে।
+- পুরোনো approval history মুছবে না; নতুন revision entry যোগ হবে।
+- Project-এর Defence Ready flag সরবে এবং Active হবে।
+- নতুন package submit/review করে আবার readiness approve করতে হবে।
+- Supervisor reassignment হলে পুরোনো Supervisor নতুন access পাবে না।
+- নতুন assigned Supervisor history দেখতে ও প্রয়োজন হলে revision চাইতে পারবে।
+
+৮. Privacy ও preservation
+--------------------------
+- Student শুধু নিজের team-এর final package/files দেখবে।
+- অন্য department-এর Coordinator project ID বসিয়েও detail/file পাবে না।
+- Unassigned Supervisor final package বা file পাবে না।
+- Examiner এখন এই package পাবে না; defence assignment Step 13-এ হবে।
+- Coordinator monitoring access read-only; private chat আগের মতো গোপন থাকবে।
+- Archived/inactive project-এর history থাকবে; নতুন upload/review/change বন্ধ থাকবে।
+- Staged cleanup published final item versions-এর file মুছবে না।
+
+৯. UI ও error handling
+-----------------------
+- Form ও confirmation modal-এর actions ডানে থাকবে; success/error action alert দিয়ে আসবে।
+- বড় filename, light/dark theme ও mobile screen দিয়ে checklist/history দেখো।
+- Backend unavailable হলে Refresh/Try Again দিয়ে recover করা যাবে।
+- Final Submitted অবস্থায় progress-staleness flag আর লাগবে না; final revision হলে
+  Active project-এর নিয়ম আবার প্রযোজ্য হবে।
+
+Automated checks
+----------------
+- server/test/finalPackages.test.js: required/optional policy, missing file/milestone gates,
+  role/department/team privacy, immutable item/package versions, retry/concurrency,
+  review/reopen, assignment changes, lock enforcement, final downloads ও cleanup retention।
+- client/test/auth.test.mjs: Student/Supervisor pages, real PDF upload through BFF,
+  milestone approval → final submit → revision → new PDF version → approval → Coordinator readiness।
+- আগের backend regression tests এবং frontend production build।
+
+Step 13 শুরু হয়নি। Defence scheduling, board assignment এবং Examiner access পরের step-এ হবে।

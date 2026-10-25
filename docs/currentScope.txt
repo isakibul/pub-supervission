@@ -1,0 +1,53 @@
+SYNORIA — Current scope (25 October 2026)
+=========================================
+This document supersedes the original 15-step plan where they differ.
+The user explicitly removed these features for ALL roles:
+- Project Archive
+- Final Submission / final checklist / package review
+- Meeting Logs and follow-up actions
+- Reports & Deliverables, uploads, submission feedback and file downloads
+- Milestones, responsibility/deadline tracking and milestone review
+Their pages, sidebar links, BFF routes and backend endpoints are removed.
+Old notifications for these categories are hidden from lists and unread counts.
+Saved historical database records were not purged by this code change.
+
+Remaining flow
+--------------
+1. Department registers and manages Student, Supervisor and Examiner accounts.
+2. Students create/join one active team and submit a versioned proposal.
+3. Department assigns a supervisor within their available project capacity.
+4. Supervisor approves, rejects or requests proposal revisions.
+5. Team and supervisor use private project chat. Students go directly to their
+   active conversation; supervisors select from their assigned conversations.
+6. Coordinator monitors proposals, assignment loads and current revision risks.
+7. An approved current proposal is eligible for defence scheduling. No final
+   package, milestone or report submission is required. The selected proposal
+   version is checked at scheduling; pending scope changes are not eligible.
+8. Department schedules/reschedules/cancels defences and assigns examiner boards.
+   Venue, meeting-room, examiner and team scheduling conflicts are checked.
+9. Examiners read the approved proposal and privately evaluate the defence.
+10. Coordinator publishes completed board evaluations. Results remain visible in
+    Results. The project becomes inactive and its supervisor slot is released.
+    The internal legacy status 'archived' is displayed as Completed; there is
+    no separate project archive portal or archive API.
+11. Notifications cover accounts, teams, proposals, supervision, chat, defence,
+    evaluation, published results and upcoming defence reminders.
+
+Manual checks
+-------------
+- All roles: removed menus are absent and old feature URLs return not found.
+- Student/Supervisor: team, proposal, review and chat remain usable.
+- Department: approve a proposal, then open Defence Schedules and schedule it.
+- Request a scope revision: the project must not be offered for a new defence.
+- Examiner: view approved proposal, save a private draft, submit evaluation.
+- Department: publish after every board member has submitted. Students can see
+  the result and the supervisor's available capacity increases.
+- Old removed-feature notifications must not contribute to unread counts.
+
+Verification
+------------
+Backend: npm test -- --test-concurrency=2 (from server)
+Frontend: npm run lint; npm run build -- --webpack (from client)
+Integration: npm run test:auth; npm run test:browser (from client)
+All tests use isolated databases. Historical step guides below the original
+plan describe earlier scope, not features currently offered by the app.

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+npm-debug.log*
+
+# Local database snapshots and browser evidence
+backups/
+*.jsonl.gz
+client/test-results/
+client/playwright-report/

@@ -1,0 +1,74 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 8 — Submission feedback, comments এবং version approval
+==========================================================
+
+প্রস্তুতি
+---------
+- Backend ও frontend restart করো; MongoDB চালু থাকবে।
+- Approved project, assigned Supervisor এবং Step 7-এর report/deliverable লাগবে।
+- Reports & Deliverables অথবা milestone detail-এর submissions section খোলো।
+
+১. Version-specific review
+--------------------------
+- Supervisor দিয়ে latest submission-এর Review Version button চাপো।
+- Approve অথবা Request Revision বেছে feedback লিখে confirm করো।
+- Revision request-এর instructions বাধ্যতামূলক; সর্বোচ্চ ২০০০ character।
+- Saved decision, reviewer, timestamp ও feedback শুধু সেই version-এ থাকবে।
+- একই version-এর decision পরে overwrite করা যাবে না। Comment যোগ করা যাবে।
+- পুরোনো version-এ নতুন decision দেওয়া যাবে না; latest version review করতে হবে।
+
+২. Comments এবং replies
+-----------------------
+- Student বা assigned Supervisor থেকে Add Comment দাও।
+- Reply To Feedback দিয়ে review-এর উত্তর দাও।
+- Comment-এর Reply চাপলে নির্দিষ্ট parent comment-এর সঙ্গে reply থাকবে।
+- আগের version-এর discussion-এও reply করা যাবে।
+- এক version-এর reply অন্য version-এর feedback-এ যুক্ত করা যাবে না।
+- Refresh/sign out/sign in-এর পরও comments ও replies থাকবে।
+
+৩. Revision ও নতুন version
+--------------------------
+- Supervisor থেকে একটি submission-এ Request Revision দাও।
+- Student feedback পড়ে Submit New Version দিয়ে সংশোধিত report/file জমা দেবে।
+- নতুন version Pending Review হবে; আগের revision/approval নতুনটিতে লাগবে না।
+- View All Versions থেকে আগের লেখা, file, review ও replies দেখো।
+- নতুন version submit করলেও পুরোনো discussion/file হারাবে না।
+
+৪. Milestone-linked approval
+-----------------------------
+- একটি scheduled milestone-এর deliverable submit করো।
+- Supervisor সেটির latest version approve করলে milestone Approved হবে।
+- Deadline পেরিয়ে থাকলেও approval-এর পরে Overdue সরে যাবে।
+- Request Revision দিলে milestone Revision Requested হবে।
+- Responsible Student নতুন deliverable version submit করলে milestone আবার Submitted হবে।
+- Approved deliverable-এর নতুন version-ও দেওয়া যাবে; তখন milestone Submitted হবে,
+  আর আগের version-এর approval history-তে থাকবে। নতুনটিকে আবার review করতে হবে।
+- Progress report approve করলে শুধু report approve হবে; linked milestone সম্পন্ন হবে না।
+- একই milestone-এ একাধিক deliverable series থাকলে সর্বশেষ জমা দেওয়া deliverable-টাই review করতে হবে।
+- Submission থাকা milestone-এর generic status API দিয়ে version review bypass করা যাবে না।
+- আগের ধাপের file ছাড়া milestone-level review legacy কাজের জন্য থাকবে।
+
+৫. Permissions এবং concurrent action
+-------------------------------------
+- Student নিজে submission approve/request revision করতে পারবে না।
+- Unassigned/আগের Supervisor review বা comment যোগ করতে পারবে না।
+- Reassign করলে নতুন Supervisor আগের history দেখবে ও নতুন feedback দিতে পারবে।
+- অন্য team/department-এর version, feedback বা comments দেখা যাবে না।
+- Coordinator/Examiner এই private review/comment API ব্যবহার করতে পারবে না।
+- একই review/comment retry করলে duplicate entry হবে না।
+- একই version-এ concurrent decision থেকে একটি সংরক্ষিত হবে।
+- নতুন version এবং পুরোনো version approval একসঙ্গে হলে milestone-এর status
+  সর্বশেষ submission-এর review-এর সঙ্গেই মিলবে; পুরোনো approval নতুনটিতে লাগবে না।
+- Stale milestone plan থাকলে Refresh History দিয়ে latest plan নিয়ে review করো।
+- Archived/inactive project-এর feedback/comment পরিবর্তন বন্ধ থাকবে; history থাকবে।
+
+Automated checks
+----------------
+- server: npm test
+- client: npm run build -- --webpack
+- client: npm run test:auth
+- Tests আলাদা temporary database/server ব্যবহার করে; শেষে পরিষ্কার করে।
+
+Step 9-এর private project chat এখনো শুরু হয়নি।

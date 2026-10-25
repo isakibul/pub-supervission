@@ -1,0 +1,67 @@
+HISTORICAL STEP GUIDE — Some functionality described below has been removed.
+Use currentScope.txt for the current feature set and test workflow.
+
+STEP 3 — Proposal draft এবং submission checklist
+================================================
+
+প্রস্তুতি
+---------
+- Backend ও frontend restart করো। MongoDB চালু থাকবে।
+- একই department-এর একটি active Supervisor এবং Student team লাগবে।
+- Step 2-এ তৈরি workspace-ও ব্যবহার করা যাবে; migration লাগবে না।
+- এই step-এ supervisor preference নেওয়া হবে; assignment/review পরের নির্ধারিত step-এ হবে।
+
+১. Draft লেখা ও save
+--------------------
+- Team Leader দিয়ে sign in করে My Proposal খোলো। My Project থেকেও Open Proposal দেওয়া আছে।
+- Workspace না থাকলে আগে create/join করার link দেখাবে।
+- Title, abstract, research area এবং supervisor preference form দেখবে।
+- শুধু title লিখেও Save Draft করা যাবে; পরে বাকি অংশ পূরণ করা যাবে।
+- Refresh বা sign out/sign in করে দেখো saved লেখা থাকে।
+- অন্য team member নিজের My Proposal থেকে saved draft দেখতে পারবে, edit/submit করতে পারবে না।
+- নিজের department-এর active Supervisor-ই preference dropdown-এ থাকবে।
+
+২. Validation ও pending invitation
+---------------------------------
+- Submit-এর জন্য সব field পূরণ ও Save Draft করতে হবে।
+- Unsaved changes থাকলে Submit Proposal বন্ধ থাকবে।
+- Title সর্বোচ্চ ২০০, abstract ৪০০০, research area ১২০ character। বাংলা লেখাও দেওয়া যাবে।
+- Pending team invitation থাকলে আগে accept/decline করাও অথবা leader থেকে cancel করো।
+- Team-এ inactive account থাকলে সেটি remove বা Coordinator দিয়ে reactivate করতে হবে।
+- Preference দেওয়ার পরে Supervisor deactivate হলে submit আটকাবে; অন্য preference বেছে save করো।
+- দুটি tab-এ একই draft খুলে একটি থেকে save করো। অন্য tab-এর stale save আটকাবে।
+  Reload Saved Draft দিলে সর্বশেষ saved লেখা আসবে; unsaved লেখা বাদ যাবে।
+
+৩. Submit এবং lock
+------------------
+- Complete draft save করে Submit Proposal confirm করো।
+- Submitted view-তে title, abstract, research area, preference, team ও submission time দেখাবে।
+- Submission Version 1 হিসেবে সংরক্ষিত হবে।
+- Refresh-এর পরও submitted অবস্থায় থাকবে; edit/save/আবার submit করা যাবে না।
+- My Project-এ team invite, remove/leave এবং workspace edit বন্ধ থাকবে।
+- শুধু leader submit করতে পারবে; Student বা Supervisor request body দিয়ে ownership/status বদলাতে পারবে না।
+
+৪. Coordinator view
+-------------------
+- Department / Coordinator দিয়ে sign in করে sidebar-এর Proposals খোলো।
+- কেবল submitted proposal list-এ থাকবে; team-এর অসম্পূর্ণ draft থাকবে না।
+- Title/workspace/research area দিয়ে search করে proposal title click করো।
+- Detail page-এ জমা দেওয়া পুরো proposal, team এবং preferred Supervisor দেখা যাবে।
+- Preference মানেই assignment নয়; assignment Step 4-এ হবে।
+- Member বা Supervisor-এর নাম পরে edit হলেও submitted snapshot-এর নাম বদলাবে না।
+
+৫. Privacy
+----------
+- অন্য Student team-এর proposal URL/API ID ব্যবহার করেও draft/submission দেখতে পারবে না।
+- অন্য Department ওই proposal-এর detail খুলতে পারবে না; নিজের list-এও পাবে না।
+- Supervisor/Examiner এখন Coordinator-এর proposal list ব্যবহার করতে পারবে না।
+- নিজের team-এর সদস্যরা submitted proposal দেখতে পারবে।
+
+Automated checks
+----------------
+- server: npm test
+- client: npm run build -- --webpack
+- client: npm run test:auth
+- Tests আলাদা temporary database/server ব্যবহার করে; শেষে সেগুলো পরিষ্কার করে।
+
+Step 4 শুরু হবে তুমি বললে। এই step-এ supervisor assign বা proposal review করা হয়নি।
