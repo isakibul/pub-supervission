@@ -16,14 +16,14 @@ export async function backendAccess(request, role, contentType = "application/js
   return { token };
 }
 
-export async function forwardRoleRequest(request, resource, role) {
-  const { token, error } = await backendAccess(request, role);
+export async function forwardRoleRequest(request, resource, role, maxBytes = 65536) {
+  const { token, error } = await backendAccess(request, role, "application/json", maxBytes);
   if (error) return error;
   let body;
   if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
     try { body = JSON.stringify(await request.json()); }
     catch { return NextResponse.json({ message: "Invalid JSON request." }, { status: 400 }); }
-    if (new TextEncoder().encode(body).length > 65536) return NextResponse.json({ message: "Request is too large." }, { status: 413 });
+    if (new TextEncoder().encode(body).length > maxBytes) return NextResponse.json({ message: "Request is too large." }, { status: 413 });
   }
   try {
     const response = await fetch(`${process.env.API_URL || "http://127.0.0.1:4000"}/api/auth/${resource}`, {

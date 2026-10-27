@@ -11,12 +11,12 @@ test('isolated demo seed and verified BSON backup/restore preserve indexes, noti
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'synoria-operations-')); let db;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: database, serverSelectionTimeoutMS: 5000 }); db = mongoose.connection.db;
-    const seed = require('../app/services/demoSeedService'), archives = require('../app/services/backupService');
+    const seed = require('../src/services/demoSeedService'), archives = require('../src/services/backupService');
     const result = await seed.seedDemo({ password: 'DemoTestPassword!2026' }); assert.equal(result.created, true); assert.equal(result.projects.length, 6);
     const again = await seed.seedDemo({ password: 'AnotherPassword!2026' }); assert.equal(again.created, false); assert.equal(await db.collection('students').countDocuments(), 8);
     const ledger = await db.collection('supervisionledgers').findOne(); const published = ledger.defences.find(item => item.status === 'published'); assert.equal(published.evaluation.publication.weightedTotal, 82);
     assert.equal((await db.collection('workspaces').findOne({ _id: published.workspace })).isActive, false);
-    const Notification = require('../app/models/notification'); await Notification.init();
+    const Notification = require('../src/models/notification'); await Notification.init();
     const noticeRecipient = await db.collection('students').findOne();
     const notice = await Notification.create({ department: ledger._id, recipient: noticeRecipient._id, role: 'student', eventKey: 'backup-notice', category: 'account', title: 'Saved Notice', message: 'Read state should survive restore.', href: '/student/account', scope: 'personal', occurredAt: new Date(), receivedAt: new Date(), readAt: new Date() });
     await db.collection('sessions').insertOne({ _id: 'DO_NOT_RESTORE_SESSION', expires: new Date() });

@@ -1,6 +1,6 @@
 require('dotenv').config({ path: require('node:path').join(__dirname, '../.env'), quiet: true });
 const mongoose = require('mongoose');
-const { seedDemo } = require('../app/services/demoSeedService');
+const { seedDemo } = require('../src/services/demoSeedService');
 async function main() {
   const database = process.env.DEMO_DB_NAME || 'synoria_demo', password = process.env.DEMO_PASSWORD || 'SynoriaDemo!2026';
   if (!/^[a-z][a-z0-9_]{0,50}_demo$/.test(database)) throw new Error('DEMO_DB_NAME must end in _demo.');

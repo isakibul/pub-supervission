@@ -1,4 +1,5 @@
 "use client";
+import { Form, Input } from '@/components/validatedForm';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/button';
@@ -22,12 +23,12 @@ function NoticeForm({ notice, onClose, onSaved }) {
     finally { setBusy(false); }
   }
   const local = dhakaInput(notice?.startsAt);
-  return <Modal title={notice ? 'Edit Defence Notice' : 'Publish Defence Notice'} description="Date and time use Bangladesh time (Asia/Dhaka)." busy={busy} onClose={onClose}><form onSubmit={submit} className="p-6"><fieldset disabled={busy} className="space-y-5">
-    <div className="grid gap-4 sm:grid-cols-2"><label className="m-0 grid gap-2 text-sm">Batch *<input name="batch" maxLength={50} required defaultValue={notice?.batch || ''} placeholder="e.g. 42" /></label><label className="m-0 grid gap-2 text-sm">Stream *<input name="stream" maxLength={80} required defaultValue={notice?.stream || ''} placeholder="e.g. Project or Thesis" /></label></div>
-    <div className="grid gap-4 sm:grid-cols-2"><label className="m-0 grid gap-2 text-sm">Date *<input name="date" type="date" required defaultValue={local.split('T')[0]} /></label><label className="m-0 grid gap-2 text-sm">Time *<input name="time" type="time" required defaultValue={local.split('T')[1]} /></label></div>
-    <label className="m-0 grid gap-2 text-sm">Venue *<input name="venue" maxLength={200} required defaultValue={notice?.venue || ''} placeholder="e.g. CSE Seminar Room" /></label>
-    <div className="flex justify-end gap-3"><Button appearance="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : notice ? 'Save Changes' : 'Publish Notice'}</Button></div>
-  </fieldset></form></Modal>;
+  return <Modal title={notice ? 'Edit Defence Notice' : 'Publish Defence Notice'} description="Date and time use Bangladesh time (Asia/Dhaka)." busy={busy} onClose={onClose}><Form onSubmit={submit} className="p-6"><fieldset disabled={busy} className="space-y-5">
+    <div className="grid gap-4 sm:grid-cols-2"><label className="m-0 grid gap-2 text-sm">Batch *<Input name="batch" maxLength={50} required defaultValue={notice?.batch || ''} placeholder="e.g. 42" /></label><label className="m-0 grid gap-2 text-sm">Stream *<Input name="stream" maxLength={80} required defaultValue={notice?.stream || ''} placeholder="e.g. Project or Thesis" /></label></div>
+    <div className="grid gap-4 sm:grid-cols-2"><label className="m-0 grid gap-2 text-sm">Date *<Input name="date" type="date" required defaultValue={local.split('T')[0]} /></label><label className="m-0 grid gap-2 text-sm">Time *<Input name="time" type="time" required defaultValue={local.split('T')[1]} /></label></div>
+    <label className="m-0 grid gap-2 text-sm">Venue *<Input name="venue" maxLength={200} required defaultValue={notice?.venue || ''} placeholder="e.g. CSE Seminar Room" /></label>
+    <div className="flex justify-end gap-3 pt-6"><Button appearance="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : notice ? 'Save Changes' : 'Publish Notice'}</Button></div>
+  </fieldset></Form></Modal>;
 }
 export default function DefenceNoticeBoard({ role }) {
   const [data, setData] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [tick, setTick] = useState(0), [editor, setEditor] = useState(null), [removing, setRemoving] = useState(false);
@@ -57,7 +58,7 @@ export default function DefenceNoticeBoard({ role }) {
     {data?.notices.map((notice, index) => <article id={`notice-${notice.id}`} key={notice.id} className={`scroll-mt-24 overflow-hidden rounded-panel border bg-surface ${index === 0 ? 'border-primary-border' : 'border-border'}`}>
       <div className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6 ${index === 0 ? 'border-primary-border bg-primary-soft' : 'border-border bg-surface-soft'}`}><h3 className="m-0 text-base font-semibold">{index === 0 ? 'Next Defence' : 'Upcoming Defence'}</h3><span className="text-[13px] font-medium text-primary">Department Notice</span></div>
       <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-6 p-5 sm:p-6 lg:grid-cols-[1fr_1fr_1.5fr_1fr_1.5fr]">{[['Batch',notice.batch],['Stream',notice.stream],['Date',dateLabel(notice.startsAt)],['Time',timeLabel(notice.startsAt)],['Venue',notice.venue]].map(([label,value]) => <div key={label} className={`min-w-0 ${label === 'Venue' ? 'col-span-2 lg:col-span-1' : ''}`}><dt className="mb-2 text-[13px] text-text-muted">{label}</dt><dd className={`m-0 leading-relaxed [overflow-wrap:anywhere] ${label === 'Date' ? 'text-base font-semibold text-primary' : 'text-sm font-semibold'}`}>{value}</dd></div>)}</dl>
-      {role === 'department' && data.canManage && <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-5 py-3">{notice.assignmentCount > 0 ? <p className="m-0 text-[13px] text-text-muted">Assigned to {notice.assignmentCount} project(s). <Link href="/department/projects" className="text-primary">Manage Assignments</Link></p> : <><Button appearance="ghost" size="small" disabled={removing} onClick={() => remove(notice)}>Remove</Button><Button appearance="outline" size="small" disabled={removing} onClick={() => setEditor({ notice })}>Edit Notice</Button></>}</footer>}
+      {role === 'department' && data.canManage && <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-5 py-3">{notice.assignmentCount > 0 ? <p className="m-0 text-[13px] text-text-muted">Assigned to {notice.assignmentCount} project(s). <Link href="/department/proposals" className="text-primary">Manage Assignments</Link></p> : <><Button appearance="ghost" size="small" disabled={removing} onClick={() => remove(notice)}>Remove</Button><Button appearance="outline" size="small" disabled={removing} onClick={() => setEditor({ notice })}>Edit Notice</Button></>}</footer>}
     </article>)}
     {editor && <NoticeForm key={editor.notice?.id || 'new'} notice={editor.notice} onClose={() => setEditor(null)} onSaved={refresh} />}
   </div>;

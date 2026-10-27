@@ -1,5 +1,5 @@
 require('dotenv').config({ path: require('node:path').join(__dirname, '../.env'), quiet: true });
-const service = require('../app/services/backupService');
+const service = require('../src/services/backupService');
 async function main() {
   const [operation, ...args] = process.argv.slice(2);
   if (!['backup', 'restore', 'verify'].includes(operation)) throw new Error('Use backup, restore or verify.');

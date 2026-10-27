@@ -1,4 +1,5 @@
 "use client";
+import { Form, Input } from '@/components/validatedForm';
 import useInitialLoad from "@/lib/useInitialLoad";
 
 import Link from "next/link";
@@ -86,6 +87,23 @@ export default function MemberManager({ role, profile = null }) {
     finally { setBusy(false); }
   }
 
+  async function deleteAccount(member) {
+    setBusy(true);
+    try {
+      const confirmation = await showActionAlert({
+        icon: "warning", titleText: `Delete ${label}?`,
+        text: `${member.name} will be removed from your department’s account list and will no longer be able to sign in. Existing project and evaluation records will be preserved.`,
+        showCancelButton: true, confirmButtonText: `Delete ${label}`, cancelButtonText: "Cancel", focusCancel: true,
+      });
+      if (!confirmation.isConfirmed) return;
+      await requestAccount(`/api/${resource}/${member.id}`, { method: "DELETE" });
+      await showActionAlert({ icon: "success", titleText: `${label} Deleted`, text: `${member.name}’s account has been removed.` });
+      router.replace(`/department/${resource}`);
+      router.refresh();
+    } catch (error) { setFeedback({ icon: "error", title: "Account Not Deleted", text: error.message }); }
+    finally { setBusy(false); }
+  }
+
   const fields = [
     { key: "name", label: "Full Name", required: true, max: 120, placeholder: supervisor ? "e.g. Dr. Ayesha Rahman" : "e.g. Ayesha Rahman" },
     { key: "email", label: "Email Address", type: "email", required: true, max: 254, placeholder: `${role}@university.edu` },
@@ -100,7 +118,7 @@ export default function MemberManager({ role, profile = null }) {
   return (
     <>
       <ActionMessage message={feedback} onDismiss={dismissFeedback} />
-      {profile && <div className="flex items-center gap-3"><Button appearance="outline" disabled={busy} onClick={() => showForm(profile)} aria-label={`Edit ${profile.name}`}>Edit</Button><Button variant="danger" appearance="ghost" disabled={busy} onClick={() => changeStatus(profile)} aria-label={`${profile.isActive === false ? "Reactivate" : "Deactivate"} ${profile.name}`}>{profile.isActive === false ? "Reactivate" : "Deactivate"}</Button></div>}
+      {profile && <div className="flex flex-wrap items-center gap-3"><Button appearance="outline" disabled={busy} onClick={() => showForm(profile)} aria-label={`Edit ${profile.name}`}>Edit</Button><Button variant="danger" appearance="ghost" disabled={busy} onClick={() => changeStatus(profile)} aria-label={`${profile.isActive === false ? "Reactivate" : "Deactivate"} ${profile.name}`}>{profile.isActive === false ? "Reactivate" : "Deactivate"}</Button><Button variant="danger" appearance="outline" disabled={busy} onClick={() => deleteAccount(profile)} aria-label={`Delete ${profile.name}`}>Delete</Button></div>}
       {!profile && <section id={resource} className="mt-7 rounded-panel border border-border bg-surface shadow-panel">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-border px-6 py-5 max-[760px]:p-5"><div><span className="text-[13px] font-bold tracking-[2px] text-primary">{faculty ? "YOUR DEPARTMENT FACULTY" : "YOUR STUDENT COMMUNITY"}</span><h2 className="mt-2 mb-0 text-lg font-semibold">{label}s <span className="ml-2 rounded-control bg-primary-soft px-2 py-1 align-middle text-[13px] text-primary">{members.length}</span></h2></div><Button size="small" disabled={busy} onClick={() => showForm()}>+ Add {label}</Button></div>
         <div className="px-6 pb-6 max-[760px]:px-5">
@@ -115,11 +133,11 @@ export default function MemberManager({ role, profile = null }) {
         </div>
       </section>}
       {open && <Modal key={editing?.id || "new"} title={`${editing ? "Edit" : "Add"} ${label}`} description={editing ? `Update this ${role}’s account information.` : `Create a ${role} account for your department.`} busy={busy} onClose={() => setOpen(false)}>
-        <form onSubmit={save} className="px-6 pb-6"><fieldset disabled={busy}><div className="grid grid-cols-2 gap-x-5 max-[760px]:grid-cols-1">
-          {fields.map(field => <div key={field.key}><label htmlFor={`${role}-${field.key}`}>{field.label}{field.required ? " *" : ""}</label><input id={`${role}-${field.key}`} name={field.key} type={field.type || "text"} required={field.required} maxLength={field.max} defaultValue={editing?.[field.key] || ""} placeholder={field.placeholder} autoComplete="off" /></div>)}
+        <Form onSubmit={save} className="px-6 pb-6"><fieldset disabled={busy}><div className="grid grid-cols-2 gap-x-5 max-[760px]:grid-cols-1">
+          {fields.map(field => <div key={field.key}><label htmlFor={`${role}-${field.key}`}>{field.label}{field.required ? " *" : ""}</label><Input id={`${role}-${field.key}`} name={field.key} type={field.type || "text"} required={field.required} maxLength={field.max} defaultValue={editing?.[field.key] || ""} placeholder={field.placeholder} autoComplete="off" /></div>)}
           {supervisor && <div className="col-span-full"><label htmlFor="supervisor-interests">Research Interests</label><TagInput id="supervisor-interests" name="researchInterests" defaultValue={editing?.researchInterests || ""} /></div>}
-          <div><label htmlFor={`${role}-password`}>{editing ? "New Password" : "Set Password *"}</label><input id={`${role}-password`} name="password" type="password" minLength={8} required={!editing} autoComplete="new-password" /><p className="mt-2 mb-0 text-[13px] leading-relaxed text-text-muted">{editing ? "Leave blank to keep the current password." : "At least 8 characters; maximum 72 bytes."}</p></div><div><label htmlFor={`${role}-confirm`}>Confirm Password{editing ? "" : " *"}</label><input id={`${role}-confirm`} name="confirmPassword" type="password" required={!editing} autoComplete="new-password" /></div>
-        </div>{!editing && <p className="mt-4 mb-0 text-[13px] leading-relaxed text-text-muted">Share the assigned email and password with the {role} directly.</p>}<div className="mt-6 ml-auto flex w-fit max-w-full flex-wrap justify-end gap-3"><Button variant="control" appearance="outline" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit">{busy ? "Saving…" : editing ? "Save Changes" : `Create ${label} Account`}</Button></div></fieldset></form>
+          <div><label htmlFor={`${role}-password`}>{editing ? "New Password" : "Set Password *"}</label><Input id={`${role}-password`} name="password" type="password" minLength={8} required={!editing} autoComplete="new-password" /><p className="mt-2 mb-0 text-[13px] leading-relaxed text-text-muted">{editing ? "Leave blank to keep the current password." : "At least 8 characters; maximum 72 bytes."}</p></div><div><label htmlFor={`${role}-confirm`}>Confirm Password{editing ? "" : " *"}</label><Input id={`${role}-confirm`} name="confirmPassword" type="password" required={!editing} autoComplete="new-password" /></div>
+        </div>{!editing && <p className="mt-4 mb-0 text-[13px] leading-relaxed text-text-muted">Share the assigned email and password with the {role} directly.</p>}<div className="mt-6 ml-auto flex w-fit max-w-full flex-wrap justify-end gap-3"><Button variant="control" appearance="outline" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit">{busy ? "Saving…" : editing ? "Save Changes" : `Create ${label} Account`}</Button></div></fieldset></Form>
       </Modal>}
     </>
   );

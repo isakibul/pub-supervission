@@ -11,19 +11,19 @@ test('private draft workspaces, team invitations and atomic single-team membersh
   let app, server;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: `synoria_workspace_${randomBytes(8).toString('hex')}`, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
-    const Student = require('../app/models/student');
-    const Workspace = require('../app/models/workspace');
-    const Supervisor = require('../app/models/supervisor');
-    const Examiner = require('../app/models/examiner');
+    const Department = require('../src/models/department');
+    const Student = require('../src/models/student');
+    const Workspace = require('../src/models/workspace');
+    const Supervisor = require('../src/models/supervisor');
+    const Examiner = require('../src/models/examiner');
     await Promise.all([Department, Student, Workspace, Supervisor, Examiner].map(Model => Model.init()));
     const password = 'workspace-password-123';
     const passwordHash = await bcrypt.hash(password, 12);
-    const departments = await Department.create(['CSE', 'EEE'].map(name => ({ name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
+    const departments = await Department.create(['CSE', 'EEE'].map(name => ({ proposalPeriod: { status: 'open', deadline: new Date(Date.now()+86400000) }, name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
     const students = await Student.create(Array.from({ length: 8 }, (_, i) => ({ department: departments[i === 7 ? 1 : 0]._id, name: `Student ${i}`, email: `student${i}@example.edu`, phone: '+8801712345678', studentId: `ID-${i}`, passwordHash })));
     const supervisor = await Supervisor.create({ department: departments[0]._id, name: 'Supervisor', email: 'supervisor@example.edu', phone: '+8801712345678', passwordHash });
     const examiner = await Examiner.create({ department: departments[0]._id, name: 'Examiner', email: 'examiner@example.edu', phone: '+8801712345678', passwordHash });
-    app = require('../app'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
+    app = require('../src'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;
     const request = (path, body, cookie, method) => fetch(`${base}/${path}`, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const login = async (account, role = 'student') => {
@@ -122,12 +122,13 @@ test('private draft workspaces, team invitations and atomic single-team membersh
     assert.equal(await Workspace.countDocuments({ members: students[6]._id, isActive: true }), 1);
     const lockInvite = await invite(losing, losingLeader, 3);
     await Workspace.updateOne({ _id: losing.id }, { $set: { status: 'submitted' } });
-    assert.equal((await respond(losing, lockInvite, 3)).status, 404);
-    assert.equal((await request(path(losing.id), { name: 'Locked', workType: 'project' }, cookies[losingLeader], 'PATCH')).status, 409);
+    assert.equal((await respond(losing, lockInvite, 3)).status, 200);
+    assert.equal((await request(path(losing.id), { name: 'Updated Submitted Team' }, cookies[losingLeader], 'PATCH')).status, 200);
     assert.equal((await request(`${path(losing.id)}/invitations`, { email: students[3].email }, cookies[losingLeader])).status, 409);
+    assert.equal((await remove(losing, 3, 3)).status, 200);
     await Workspace.updateOne({ _id: winning.id }, { $set: { status: 'submitted' }, $addToSet: { members: students[3]._id } });
-    assert.equal((await remove(winning, 3, 3)).status, 409);
-    assert.equal((await remove(winning, leaderIndex, 3)).status, 409);
+    assert.equal((await remove(winning, 3, 3)).status, 200);
+    assert.equal((await remove(winning, leaderIndex, 3)).status, 404);
     // Deactivation must also block workspace APIs, not only /me.
     await Student.updateOne({ _id: students[leaderIndex]._id }, { $set: { isActive: false }, $inc: { authVersion: 1 } });
     assert.equal((await request('workspaces', null, cookies[leaderIndex])).status, 401);

@@ -14,9 +14,9 @@ test('department registration, validation, login, session persistence and logout
   try {
     // An isolated database is used; application records are never modified.
     await mongoose.connect(process.env.MONGODB_URI, { dbName, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
+    const Department = require('../src/models/department');
     await Department.init();
-    app = require('../app');
+    app = require('../src');
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;

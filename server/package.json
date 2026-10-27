@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "nodemon index.js",
     "dev": "node --watch index.js",
     "test": "node --test",
     "seed:demo": "node scripts/seedDemo.js",
@@ -23,6 +23,8 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.1",
     "express-session": "^1.19.0",
-    "mongoose": "^9.11.2"
+    "mongoose": "^9.11.2",
+    "nodemon": "^3.1.14",
+    "zod": "^4.6.7"
   }
 }

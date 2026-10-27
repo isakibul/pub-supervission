@@ -11,13 +11,13 @@ test('four-role permissions, department boundaries and reversible account deacti
   let app, server;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: `synoria_lifecycle_${randomBytes(8).toString('hex')}`, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
-    const models = Object.fromEntries(['student', 'supervisor', 'examiner'].map(role => [role, require(`../app/models/${role}`)]));
+    const Department = require('../src/models/department');
+    const models = Object.fromEntries(['student', 'supervisor', 'examiner'].map(role => [role, require(`../src/models/${role}`)]));
     await Promise.all([Department.init(), ...Object.values(models).map(Model => Model.init())]);
     const password = 'account-password-123';
     const passwordHash = await bcrypt.hash(password, 12);
     const departments = await Department.create(['cse', 'eee'].map(name => ({ name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
-    app = require('../app'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
+    app = require('../src'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;
     const request = (path, body, cookie, method) => fetch(`${base}/${path}`, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const cookieFor = response => response.headers.get('set-cookie').split(';')[0];

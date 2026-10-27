@@ -93,7 +93,7 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     assert.equal((await request('/api/defences')).status, 401);
     assert.equal((await request('/department/defences')).status, 307);
     assert.equal((await request('/api/monitoring')).status, 401);
-    assert.equal((await request('/department/projects')).status, 307);
+    assert.equal((await request('/department/projects')).status, 404);
     const landing = await request('/');
     const landingHtml = await landing.text();
     assert.match(landingHtml, /\/login\/department/);
@@ -107,7 +107,7 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     assert.equal((await request('/student/dashboard')).status, 307);
     assert.equal((await request('/api/students')).status, 401);
     assert.equal((await request('/api/workspaces')).status, 401);
-    assert.equal((await request('/student/project')).status, 307);
+    assert.equal((await request('/student/team')).status, 307);
     assert.equal((await request('/student/invitations')).status, 307);
     assert.equal((await request('/login/department')).status, 200);
     assert.equal((await request('/login/supervisor')).status, 200);
@@ -131,6 +131,7 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
 
     const registered = await request('/api/auth/callback/credentials', { ...account, intent: 'register', csrfToken: await csrf(), callbackUrl: `${base}/department/dashboard`, json: 'true' });
     assert.equal((await registered.json()).url, `${base}/department/dashboard`, logs);
+    assert.equal((await request('/api/proposalPeriod',{status:'open',deadline:new Date(Date.now()+86400000).toISOString(),notice:'Integration proposal period',revision:0},true,'PUT')).status,200);
     const session = await (await request('/api/auth/session')).json();
     assert.equal(session.user.name, account.name);
     assert.equal(session.user.email, account.email);
@@ -279,16 +280,16 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     const studentAccount = await request('/student/account');
     assert.equal(studentAccount.status, 200);
     assert.match(await studentAccount.text(), /2022-CSE-001/);
-    assert.match(studentHtml, /aria-label="Project"/);
-    assert.match(studentHtml, /href="\/student\/invitations"/);
-    assert.equal((await request('/student/project')).status, 200);
-    assert.equal((await request('/student/invitations')).status, 200);
+    assert.match(studentHtml, /aria-label="Team"/);
+    assert.doesNotMatch(studentHtml, /href="\/student\/invitations"/);
+    assert.equal((await request('/student/team')).status, 200);
+    assert.equal((await request('/student/invitations')).status, 307);
     const workspaceCreated = await request('/api/workspaces', { name: 'Integration Research Team', workType: 'research' }, true);
     assert.equal(workspaceCreated.status, 201);
     const workspace = (await workspaceCreated.json()).workspace;
     assert.equal(workspace.leaderId, studentSession.user.id);
     assert.equal((await request('/api/workspaces', { name: 'Duplicate Team', workType: 'project' }, true)).status, 409);
-    assert.equal((await request(`/student/project/${workspace.id}`)).status, 200);
+    assert.equal((await request(`/student/team/${workspace.id}`)).status, 200);
     const teamInvite = await request(`/api/workspaces/${workspace.id}/invitations`, { email: teammateFields.email }, true);
     assert.equal(teamInvite.status, 201);
     const invitation = (await teamInvite.json()).workspace.invitations[0];
@@ -375,6 +376,8 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     const assignedSupervisorLogin = await request('/api/auth/callback/credentials', { email: supervisorFields.email, password: supervisorFields.password, role: 'supervisor', csrfToken: await csrf(), callbackUrl: `${base}/supervisor/dashboard`, json: 'true' });
     assert.equal((await assignedSupervisorLogin.json()).url, `${base}/supervisor/dashboard`);
     assert.equal((await request('/supervisor/projects')).status, 200);
+    assert.equal((await request('/supervisor/proposals')).status,200);
+    assert.equal((await request(`/supervisor/proposals/${workspace.id}`)).status,200);
     assert.equal((await request(`/supervisor/projects/${workspace.id}`)).status, 200);
     const assignedProjects = await (await request('/api/supervision')).json();
     assert.equal(assignedProjects.proposals.length, 1);
@@ -427,6 +430,9 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     assert.equal((await(await request('/api/defenceNotices')).json()).notices[0].batch,'55');
     const options = await (await request('/api/defences')).json();
     assert.equal(options.projects[0].proposalVersion,2);
+    assert.equal((await request('/api/evaluationPeriod',{status:'open',notice:'Supervisors, submit your projects to an examiner.',deadline:new Date(Date.now()+86400000).toISOString(),revision:0},true,'PUT')).status,200);
+    const savedDeptEvaluationJar=new Map(jar);jar.clear();
+    const evaluationSupervisorLogin=await request('/api/auth/callback/credentials',{email:supervisorFields.email,password:supervisorFields.password,role:'supervisor',csrfToken:await csrf(),callbackUrl:`${base}/supervisor/dashboard`,json:'true'});assert.equal((await evaluationSupervisorLogin.json()).url,`${base}/supervisor/dashboard`);
     const examinerAssignmentOptions=await(await request(`/api/evaluationAssignments/${workspace.id}`)).json();
     const selectedNotice=examinerAssignmentOptions.notices[0];
     const examinerAssignmentFields={proposalVersion:2,noticeId:selectedNotice.id,noticeRevision:selectedNotice.revision,examinerIds:[examinerRecord.id],expectedDefenceId:null,revision:0,requestKey:randomBytes(16).toString('hex')};
@@ -440,14 +446,14 @@ test('NextAuth registration, protected dashboard, session, login and logout', { 
     const initialEvaluation=await(await request(evaluationPath)).json();
     assert.equal(initialEvaluation.rubric.name,'Default Evaluation Rubric');
     const rubricId=initialEvaluation.rubric.id;
-    assert.equal((await request(`${evaluationPath}/rubric`,{revision:initialEvaluation.revision,requestKey:randomBytes(16).toString('hex'),rubricId},true,'PUT')).status,404);
-    const savedDeptJar=new Map(jar);jar.clear();
+    assert.equal((await request(`${evaluationPath}/rubric`,{revision:initialEvaluation.revision,requestKey:randomBytes(16).toString('hex'),rubricId},true,'PUT')).status,403);
+    jar.clear();
     const examinerAgain=await request('/api/auth/callback/credentials',{email:examinerFields.email,password:examinerFields.password,role:'examiner',csrfToken:await csrf(),callbackUrl:`${base}/examiner/dashboard`,json:'true'});assert.equal((await examinerAgain.json()).url,`${base}/examiner/dashboard`);
     const boardView=await(await request(evaluationPath)).json();
     assert.equal((await request(`${evaluationPath}/submit`,{revision:0,requestKey:randomBytes(16).toString('hex'),rubricId,scheduleRevision:scheduled.revision,scores:boardView.rubric.criteria.map(item=>({criterionId:item.id,marks:88,comment:'Good defence'})),comment:'Complete'},true)).status,200);
-    await logout();jar.clear();for(const [key,value]of savedDeptJar)jar.set(key,value);
     const readyEvaluation=await(await request(evaluationPath)).json();assert.equal(readyEvaluation.canPublish,true);
     assert.equal((await request(`${evaluationPath}/publish`,{revision:readyEvaluation.revision,requestKey:randomBytes(16).toString('hex'),confirmDefenceHeld:true,note:'Result confirmed'},true)).status,200);
+    await logout();jar.clear();for(const [key,value]of savedDeptEvaluationJar)jar.set(key,value);
     assert.equal((await request(`/api/monitoring/${workspace.id}`)).status,200);
     await logout();
     const studentAgain=await request('/api/auth/callback/credentials',{email:studentFields.email,password:studentFields.password,role:'student',csrfToken:await csrf(),callbackUrl:`${base}/student/dashboard`,json:'true'});assert.equal((await studentAgain.json()).url,`${base}/student/dashboard`);

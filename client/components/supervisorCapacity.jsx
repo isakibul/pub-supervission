@@ -1,4 +1,5 @@
 "use client";
+import { Form, Input } from '@/components/validatedForm';
 import useInitialLoad from '@/lib/useInitialLoad';
 import { useCallback, useState } from 'react';
 import Button from '@/components/button';
@@ -17,12 +18,12 @@ function CapacityEditor({ supervisor, onClose, onSaved }) {
     } catch (error) { await showActionAlert({ icon: 'error', titleText: 'Capacity Not Updated', text: error.message }); }
     finally { setBusy(false); }
   }
-  return <Modal title="Edit Capacity" description={supervisor.name} busy={busy} onClose={onClose}><form onSubmit={save} className="p-6"><fieldset disabled={busy}>
+  return <Modal title="Edit Capacity" description={supervisor.name} busy={busy} onClose={onClose}><Form onSubmit={save} className="p-6"><fieldset disabled={busy}>
     <p className="mt-0 text-sm text-text-secondary">Currently assigned: <span className="font-semibold text-foreground">{supervisor.currentLoad}</span></p>
-    <label htmlFor="supervisorCapacity" className="mb-2 mt-4">Total Capacity</label><input id="supervisorCapacity" type="number" min={supervisor.currentLoad} max={1000} step={1} required value={capacity} onChange={event => setCapacity(event.target.value)} />
+    <label htmlFor="supervisorCapacity" className="mb-2 mt-4">Total Capacity</label><Input id="supervisorCapacity" type="number" min={supervisor.currentLoad} max={1000} step={1} required value={capacity} onChange={event => setCapacity(event.target.value)} />
     <p className="text-[13px] text-text-muted">{Math.max(0, Number(capacity) - supervisor.currentLoad)} places available after saving. Capacity cannot be lower than the assigned load.</p>
     <div className="mt-6 flex justify-end gap-3"><Button appearance="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save Capacity'}</Button></div>
-  </fieldset></form></Modal>;
+  </fieldset></Form></Modal>;
 }
 export default function SupervisorCapacity({ supervisorId }) {
   const [items, setItems] = useState([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [editor, setEditor] = useState(null), [feedback, setFeedback] = useState(null);

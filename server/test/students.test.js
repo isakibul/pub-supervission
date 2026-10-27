@@ -12,10 +12,10 @@ test('department-owned students, validation and role-based login', { timeout: 30
   let server;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: `thesis_student_test_${randomBytes(8).toString('hex')}`, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
-    const Student = require('../app/models/student');
+    const Department = require('../src/models/department');
+    const Student = require('../src/models/student');
     await Promise.all([Department.init(), Student.init()]);
-    app = require('../app');
+    app = require('../src');
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;

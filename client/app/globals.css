@@ -150,6 +150,7 @@
   input:not([type="checkbox"]):not([type="radio"]), select { @apply h-[42px]; }
   textarea { @apply py-3; }
   input::placeholder, textarea::placeholder { @apply text-placeholder; }
+  input:focus::placeholder, textarea:focus::placeholder { @apply opacity-0; }
   input:hover:not(:disabled), textarea:hover:not(:disabled), select:hover:not(:disabled) {
     @apply border-border-strong bg-surface-hover;
   }

@@ -11,20 +11,20 @@ test('proposal revision cycles, immutable approved scope and assigned-only atomi
   let app, server;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: `synoria_review_${randomBytes(8).toString('hex')}`, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
-    const Student = require('../app/models/student');
-    const Workspace = require('../app/models/workspace');
-    const Supervisor = require('../app/models/supervisor');
-    const Ledger = require('../app/models/supervisionLedger');
-    const Examiner = require('../app/models/examiner');
+    const Department = require('../src/models/department');
+    const Student = require('../src/models/student');
+    const Workspace = require('../src/models/workspace');
+    const Supervisor = require('../src/models/supervisor');
+    const Ledger = require('../src/models/supervisionLedger');
+    const Examiner = require('../src/models/examiner');
     await Promise.all([Department, Student, Workspace, Supervisor, Ledger, Examiner].map(Model => Model.init()));
     const password = 'assignment-password-123', passwordHash = await bcrypt.hash(password, 12);
-    const departments = await Department.create(['CSE', 'EEE'].map(name => ({ name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
+    const departments = await Department.create(['CSE', 'EEE'].map(name => ({ proposalPeriod: { status: 'open', deadline: new Date(Date.now()+86400000) }, name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
     const students = await Student.create(Array.from({ length: 7 }, (_, i) => ({ department: departments[i === 6 ? 1 : 0]._id, name: `Student ${i}`, email: `student${i}@example.edu`, phone: '+8801712345678', studentId: `ID-${i}`, passwordHash })));
     const supervisors = await Supervisor.create(Array.from({ length: 4 }, (_, i) => ({ department: departments[i === 3 ? 1 : 0]._id, name: `Supervisor ${i}`, email: `supervisor${i}@example.edu`, phone: '+8801712345678', passwordHash })));
     const examiner = await Examiner.create({ department: departments[0]._id, name: 'Examiner', email: 'examiner@example.edu', phone: '+8801712345678', passwordHash });
     const workspaces = await Workspace.create(students.map((student, i) => ({ name: `Team ${i}`, workType: 'project', department: student.department, leader: student._id, members: [student._id], status: i === 5 ? 'draft' : 'submitted', proposalVersions: i === 5 ? [] : [{ version: 1, title: `Proposal ${i}`, abstract: 'Test abstract', researchArea: 'Software', supervisorPreference: { id: supervisors[0]._id, name: supervisors[0].name }, members: [{ id: student._id, name: student.name, studentId: student.studentId }], submittedBy: student._id, submittedAt: new Date() }] })));
-    app = require('../app'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
+    app = require('../src'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;
     const request = (path, body, cookie, method) => fetch(`${base}/${path}`, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const login = async (account, role) => { const response = await request('login', { email: account.email, password, role }); assert.equal(response.status, 200); return response.headers.get('set-cookie').split(';')[0]; };

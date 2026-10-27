@@ -11,12 +11,12 @@ test('private project chat, durable messages, pagination, unread and revoked acc
   let app, server;
   try {
     await mongoose.connect(process.env.MONGODB_URI, { dbName: `synoria_chat_${randomBytes(8).toString('hex')}`, serverSelectionTimeoutMS: 5000 });
-    const Department = require('../app/models/department');
-    const Student = require('../app/models/student');
-    const Workspace = require('../app/models/workspace');
-    const Supervisor = require('../app/models/supervisor');
-    const Ledger = require('../app/models/supervisionLedger');
-    const Examiner = require('../app/models/examiner');
+    const Department = require('../src/models/department');
+    const Student = require('../src/models/student');
+    const Workspace = require('../src/models/workspace');
+    const Supervisor = require('../src/models/supervisor');
+    const Ledger = require('../src/models/supervisionLedger');
+    const Examiner = require('../src/models/examiner');
     await Promise.all([Department, Student, Workspace, Supervisor, Ledger, Examiner].map(Model => Model.init()));
     const password = 'assignment-password-123', passwordHash = await bcrypt.hash(password, 12);
     const departments = await Department.create(['CSE', 'EEE'].map(name => ({ name, university: 'Test University', email: `${name}@example.edu`, passwordHash })));
@@ -24,7 +24,7 @@ test('private project chat, durable messages, pagination, unread and revoked acc
     const supervisors = await Supervisor.create(Array.from({ length: 4 }, (_, i) => ({ department: departments[i === 3 ? 1 : 0]._id, name: `Supervisor ${i}`, email: `supervisor${i}@example.edu`, phone: '+8801712345678', passwordHash })));
     const examiner = await Examiner.create({ department: departments[0]._id, name: 'Examiner', email: 'examiner@example.edu', phone: '+8801712345678', passwordHash });
     const workspaces = await Workspace.create(students.map((student, i) => ({ name: `Team ${i}`, workType: 'project', department: student.department, leader: student._id, members: [student._id], status: i === 5 ? 'draft' : 'submitted', proposalVersions: i === 5 ? [] : [{ version: 1, title: `Proposal ${i}`, abstract: 'Test abstract', researchArea: 'Software', supervisorPreference: { id: supervisors[0]._id, name: supervisors[0].name }, members: [{ id: student._id, name: student.name, studentId: student.studentId }], submittedBy: student._id, submittedAt: new Date() }] })));
-    app = require('../app'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
+    app = require('../src'); server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}/api/auth`;
     const request = (path, body, cookie, method) => fetch(`${base}/${path}`, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const login = async (account, role) => { const response = await request('login', { email: account.email, password, role }); assert.equal(response.status, 200); return response.headers.get('set-cookie').split(';')[0]; };
@@ -35,7 +35,7 @@ test('private project chat, durable messages, pagination, unread and revoked acc
     const capacity = (i, maxLoad, cookie = admin) => request(`supervisorLoads/${supervisors[i].id}`, { maxLoad }, cookie, 'PATCH');
     const assign = (i, target, previous = null, cookie = admin) => request(assignmentPath(i), { supervisorId: target === null ? null : supervisors[target].id, expectedSupervisorId: previous === null ? null : supervisors[previous].id, reason: 'Coordinator allocation' }, cookie, 'PUT');
     const loads = async () => (await (await request('supervisorLoads', null, admin)).json()).supervisors;
-    const ChatPage = require('../app/models/chatPage'); const ChatRead = require('../app/models/chatRead');
+    const ChatPage = require('../src/models/chatPage'); const ChatRead = require('../src/models/chatRead');
     const { randomUUID } = require('node:crypto');
     await Promise.all([ChatPage.init(), ChatRead.init()]);
     const teammate = await Student.create({ department: departments[0]._id, name: 'Team Member', email: 'member@example.edu', phone: '+8801712345678', studentId: 'TEAM-1', passwordHash });
@@ -104,6 +104,34 @@ test('private project chat, durable messages, pagination, unread and revoked acc
     assert.equal((await request(`${chatPath()}?before=10&after=0`, null, studentCookie)).status, 400);
     assert.equal((await mark(102, supervisorCookies[1], true)).status, 200); assert.equal((await counts(supervisorCookies[1])).totalUnread, 0);
     assert.equal((await send('A new unread message')).status, 201); assert.equal((await counts(supervisorCookies[1])).totalUnread, 1);
+    // Shared system updates appear between messages, with stable ids and mixed pagination.
+    const timelinePath = `${chatPath()}?timeline=true`;
+    const beforeReview = (await (await request(timelinePath, null, studentCookie)).json()).timeline;
+    assert.equal((await request(`supervision/${workspaces[0].id}/review`, {version:1,decision:'revisionRequested',comment:'Please refine the methodology.'}, supervisorCookies[1])).status,200);
+    const changes = (await (await request(`${timelinePath}&timelineAfter=${beforeReview.newestCursor}`, null, studentCookie)).json()).timeline;
+    assert.equal(changes.entries.filter(entry=>entry.title==='Proposal Revision Requested').length,1);
+    assert.equal(changes.entries.find(entry=>entry.title==='Proposal Revision Requested').text.includes('Please refine the methodology.'),true);
+    assert.equal((await send('We will update the proposal.')).status,201);
+    const stream=[];let next=timelinePath;
+    do { const result=await (await request(next,null,studentCookie)).json();stream.unshift(...result.timeline.entries);next=result.timeline.hasOlder?`${timelinePath}&timelineBefore=${result.timeline.oldestCursor}`:null; } while(next);
+    assert.equal(new Set(stream.map(entry=>entry.id)).size,stream.length);
+    assert.equal(stream.filter(entry=>entry.type==='message').length,104);
+    const reviewIndex=stream.findIndex(entry=>entry.title==='Proposal Revision Requested');
+    assert.ok(stream.findIndex(entry=>entry.text==='A new unread message')<reviewIndex);
+    assert.ok(stream.findIndex(entry=>entry.text==='We will update the proposal.')>reviewIndex);
+    assert.equal(stream.filter(entry=>entry.title==='Proposal Revision Requested').length,1);
+    const supervisorStream=await (await request(`${chatPath(0,true)}?timeline=true`,null,supervisorCookies[1])).json();
+    assert.ok(supervisorStream.timeline.entries.some(entry=>entry.title==='Proposal Revision Requested'));
+    assert.equal((await request(timelinePath,null,outsideCookie)).status,404);
+    assert.equal((await request(`${timelinePath}&timelineBefore=invalid`,null,studentCookie)).status,400);
+    assert.equal((await request(`${timelinePath}&after=0`,null,studentCookie)).status,400);
+    const snapshot=await Ledger.findById(departments[0]._id).lean();
+    assert.equal(snapshot.chatActivities.filter(entry=>entry.title==='Proposal Revision Requested').length,1);
+    const cursor=(await (await request(timelinePath,null,studentCookie)).json()).timeline.newestCursor;
+    await require('../src/services/supervisionService').change(departments[0]._id,ledger=>{ledger.scopeChanges.push({_id:new mongoose.Types.ObjectId(),workspace:workspaces[0]._id,version:1,reason:'A delayed committed activity',requestedBy:students[0]._id,createdAt:new Date(new Date(require('../src/utils/chatCursor').decode(cursor).at).getTime()-1000)});});
+    const reconciled=(await (await request(`${timelinePath}&timelineAfter=${cursor}`,null,studentCookie)).json()).timeline;
+    assert.ok(reconciled.recentActivities.some(entry=>entry.text==='A delayed committed activity'),'Late commits reconcile without losing chronological position');
+
     // Draft teammates can chat before a supervisor is assigned; leaving revokes access.
     const draftMember = await Student.create({ department: departments[0]._id, name: 'Draft Member', email: 'draftmember@example.edu', phone: '+8801712345678', studentId: 'DRAFT-1', passwordHash });
     const draftMemberCookie = await login(draftMember, 'student'), draftLeaderCookie = await login(students[5], 'student');
