@@ -20,7 +20,7 @@ function buildEvents({ viewer, workspaces, ledger, chats = [], notices = [], pro
     events.set(key, { eventKey: key, category: data.category, title: data.title.slice(0, 180), message: data.message.slice(0, 500), href: data.href, scope: data.scope || 'workspace', workspace: data.workspace?._id || data.workspace, defence: data.defence, occurredAt: at, dynamic: !!data.dynamic });
   }
   function project(key, workspace, data) { if (workspace && owns(workspace)) emit(key, { ...data, workspace, href: data.href || link(workspace, data.section) }); }
-  if (account?.createdAt) emit(`account:created:${id}`, { category: 'account', title: 'Welcome To Synoria', message: 'Your account is ready. View your account details and academic workspace.', scope: 'personal', href: `/${role}/account`, at: account.createdAt });
+  if (account?.createdAt) emit(`account:created:${id}`, { category: 'account', title: 'Welcome To PUBSupervise', message: 'Your account is ready. View your account details and academic workspace.', scope: 'personal', href: `/${role}/account`, at: account.createdAt });
   if (account?.updatedAt && new Date(account.updatedAt) - new Date(account.createdAt) > 0) emit(`account:updated:${new Date(account.updatedAt).toISOString()}`, { category: 'account', title: 'Account Updated', message: 'Your account details or sign-in settings were updated by your department.', scope: 'personal', href: `/${role}/account`, at: account.updatedAt });
   for (const workspace of workspaces) {
     const wid = String(workspace._id);

@@ -1,6 +1,6 @@
 import { getRoleUser } from "@/lib/roleSession";
 import SupervisorCapacity from "@/components/supervisorCapacity";
-export const metadata = { title: "Supervisor Loads | Synoria" };
+export const metadata = { title: "Supervisor Loads | PUBSupervise" };
 export default async function Page({ params }) {
   await getRoleUser("department");
   

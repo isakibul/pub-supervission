@@ -1,6 +1,6 @@
 import { getRoleUser } from "@/lib/roleSession";
 
-export const metadata = { title: "Department Account | Synoria" };
+export const metadata = { title: "Department Account | PUBSupervise" };
 
 export default async function AccountPage() {
   const department = await getRoleUser("department");

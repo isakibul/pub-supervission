@@ -12,8 +12,8 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: "Synoria | Project & Thesis Supervision",
-  icons: { icon: "/brand/synoriaLogo.png", apple: "/brand/synoriaLogo.png" },
+  title: "PUBSupervise | Project & Thesis Supervision",
+  icons: { icon: "/brand/pubSuperviseLogo.svg", apple: "/brand/pubSuperviseLogo.svg" },
   description: "Your department’s workspace for final year projects and thesis supervision.",
 };
 

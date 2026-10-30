@@ -1,7 +1,7 @@
 import { getRoleUser } from "@/lib/roleSession";
 import ProposalPeriod from "@/components/proposalPeriod";
 import ProposalList from "@/components/proposalList";
-export const metadata = { title: "Proposals | Synoria" };
+export const metadata = { title: "Proposals | PUBSupervise" };
 export default async function Page({ params }) {
   await getRoleUser("department");
   

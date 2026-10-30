@@ -1,7 +1,7 @@
 import { getRoleUser } from "@/lib/roleSession";
 import MemberProfile from "@/components/memberProfile";
 
-export const metadata = { title: "Examiner Profile | Synoria" };
+export const metadata = { title: "Examiner Profile | PUBSupervise" };
 
 export default async function AccountPage() {
   const profile = await getRoleUser("examiner");

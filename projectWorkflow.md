@@ -1,16 +1,16 @@
-# Synoria — Complete Project Workflow
+# PUBSupervise — Complete Project Workflow
 
 **Purpose:** A self-contained reference for creating workflow diagrams, swimlanes, state diagrams and a system architecture visual in ChatGPT.
 
 **Implementation reference date:** 28 October 2026. This describes the current application, not the original assignment brief and not the live status of any department's database.
 
-**Product:** Synoria — Final-Year Project, Thesis and Research Supervision Portal.
+**Product:** PUBSupervise — Final-Year Project, Thesis and Research Supervision Portal.
 
 ## 1. Ready-to-use prompt for ChatGPT
 
 Copy this prompt and attach this entire Markdown file:
 
-> Act as a systems analyst and information designer. Read the attached Synoria workflow document as the source of truth. Create a clear visual explanation of the implemented system for a university final-year project presentation.
+> Act as a systems analyst and information designer. Read the attached PUBSupervise workflow document as the source of truth. Create a clear visual explanation of the implemented system for a university final-year project presentation.
 >
 > Produce these separate visuals:
 >
@@ -20,7 +20,7 @@ Copy this prompt and attach this entire Markdown file:
 > 4. A collaboration visual showing chat messages and system updates in one chronological timeline, with a meeting panel on the right and versioned meeting summaries.
 > 5. A compact architecture diagram showing Browser, Next.js client/BFF, NextAuth, Express API, validation/services and MongoDB.
 >
-> Use short English labels, numbered phases, labelled decision branches, solid arrows for the primary process and dashed arrows for notifications or parallel collaboration. Give each role a consistent colour. Use a clean academic presentation style with Synoria's blue/purple accents and readable text. Split complex flows into multiple diagrams instead of making one crowded poster. Include a small legend for actions, decisions, notifications, locked states and preserved history.
+> Use short English labels, numbered phases, labelled decision branches, solid arrows for the primary process and dashed arrows for notifications or parallel collaboration. Give each role a consistent colour. Use a clean academic presentation style with PUBSupervise's blue/purple accents and readable text. Split complex flows into multiple diagrams instead of making one crowded poster. Include a small legend for actions, decisions, notifications, locked states and preserved history.
 >
 > Preserve all permissions and conditions in this document. Department and Coordinator are the same account role. Students are team members; the team leader has additional permissions. Do not invent features or restore removed modules. Resource preparation and collaboration can run in parallel with proposal/supervision work. Department periods are independent gates, not mandatory sequential stages.
 >

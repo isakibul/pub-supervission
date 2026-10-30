@@ -1,6 +1,6 @@
 import LoginForm from "@/components/loginForm";
 
-export const metadata = { title: "Examiner Sign In | Synoria" };
+export const metadata = { title: "Examiner Sign In | PUBSupervise" };
 
 export default function ExaminerLogin() {
   return <LoginForm role="examiner" />;

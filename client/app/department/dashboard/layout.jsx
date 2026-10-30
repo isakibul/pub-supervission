@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { dashboardForRole } from "@/lib/roles";
 
-export const metadata = { title: "Department Dashboard | Synoria" };
+export const metadata = { title: "Department Dashboard | PUBSupervise" };
 
 export default async function DashboardLayout({ children }) {
   const session = await getServerSession(authOptions);

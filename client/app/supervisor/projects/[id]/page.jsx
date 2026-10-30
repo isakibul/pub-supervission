@@ -1,6 +1,6 @@
 import { getRoleUser } from "@/lib/roleSession";
 import SupervisorProject from "@/components/supervisorProject";
-export const metadata = { title: "Assigned Project | Synoria" };
+export const metadata = { title: "Assigned Project | PUBSupervise" };
 export default async function Page({ params }) {
   await getRoleUser("supervisor");
   const { id } = await params;
